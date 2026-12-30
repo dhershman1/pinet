@@ -1,19 +1,52 @@
-const { capitalize, concat, map } = require('kyanite')
-const { a, aside, compile, div, escape, span, ul, p, li } = require('../engine')
+const { capitalize, concat, filter, map } = require('kyanite')
+const { a, aside, compile, div, escape, input, span, text, ul, p, li } = require('../engine')
 
 /**
- * Builds out the navigation menu forthe functions
- * @param {Array} nav An array of nav objects and strings
+ * Builds a section of the nav, one with a title can be closed
+ * The search hides a section when nothing in it matches
+ * @param {String} title The title above the links, left out when it is empty
+ * @param {Array} items The links, each one has a name, link, and category
+ * @returns {String} The html for the section
  */
-function buildFunctionNav (nav) {
-  return ul({ class: 'nav' }, map(({ name, cat }) => {
-    return li({ class: 'nav__item', 'data-cat': cat ?? '', 'data-name': name }, [
-      a({ class: 'nav__link', href: `documentation.html#${encodeURIComponent(name)}` }, [
-        span({ class: 'nav__name' }, [escape(name)]),
-        ...(cat ? [span({ class: 'nav__type tag' }, [escape(cat)])] : [])
-      ])
-    ])
-  }, nav))
+function buildSection (title, items) {
+  const list = ul({ class: 'nav' }, map(({ name, cat, link }) =>
+    li({ class: 'nav__item', 'data-cat': cat ?? '', 'data-name': name }, [
+      a({ class: 'nav__link', href: link }, [escape(name)])
+    ]), items))
+
+  return title
+    ? compile('details', { class: 'nav__section', open: '' }, [compile('summary', { class: 'nav__title' }, [escape(title)]), list])
+    : div({ class: 'nav__section' }, [list])
+}
+
+/**
+ * Builds out the navigation menu for the guides
+ * @param {Array} guides An array of guides with a page and title
+ * @returns {Array} The html, or an empty array when there are no guides
+ */
+function buildGuideNav (guides) {
+  return guides.length
+    ? [buildSection('Guides', map(({ page, title }) => ({ name: title, cat: 'Guides', link: encodeURIComponent(page) }), guides))]
+    : []
+}
+
+/**
+ * Builds out the navigation menu for the functions, with a section for every category
+ * Categories are in the order they first show up, functions without one come last
+ * @param {Array} nav An array of nav objects with a name and category
+ * @param {Boolean} hasGuides If there are guides above the functions
+ * @returns {Array} The html for every section
+ */
+function buildFunctionNav (nav, hasGuides) {
+  const items = map(({ name, cat }) => ({ name, cat, link: `documentation.html#${encodeURIComponent(name)}` }), nav)
+  const other = filter(({ cat }) => !cat, items)
+  const categories = [...new Set(map(({ cat }) => cat, items))].filter(Boolean)
+  const title = categories.length ? 'Other' : 'Functions'
+
+  return [
+    ...map(name => buildSection(name, filter(({ cat }) => cat === name, items)), categories),
+    ...(other.length ? [buildSection(categories.length || hasGuides ? title : '', other)] : [])
+  ]
 }
 
 /**
@@ -51,19 +84,21 @@ function buildPageNav (packageJson, changelog, links = []) {
  * @param {Array} nav A nav array for all the functions we need to render
  * @param {Object} param1 The options object from jsdoc
  * @param {Array} param1.links The array of links we need to render
- * @param {Object} param2 Extras object for the package.json and changelog information
+ * @param {Object} param2 Extras object for the package.json, guides, and changelog information
  * @param {Object} param2.pkg The package json
+ * @param {Array} param2.guides The guides, each one has a page and title
  * @param {Object} param2.changelog The changelog markdown information
  */
-function navbar (nav, { links }, { pkg, changelog }) {
+function navbar (nav, { links }, { pkg, guides = [], changelog }) {
   return aside({ class: 'side-nav' }, [
     buildPageNav(pkg, changelog, links),
-    compile('input', {
-      class: 'filter',
-      type: 'text',
-      id: 'pinetFilter',
-      placeholder: 'Search Category or Function name'
-    }, []), ...buildFunctionNav(nav)])
+    div({ class: 'search' }, [
+      input({ class: 'filter', type: 'search', id: 'pinetFilter', placeholder: 'Search', 'aria-label': 'Search' })
+    ]),
+    ...buildGuideNav(guides),
+    ...buildFunctionNav(nav, guides.length > 0),
+    p({ class: 'nav__empty hidden' }, [text('Nothing found')])
+  ])
 }
 
 module.exports = navbar

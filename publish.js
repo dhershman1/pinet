@@ -11,6 +11,7 @@ const container = require('./tmpl/container')
 const source = require('./tmpl/source')
 const log = require('./_internals/_log')
 const _sourceFile = require('./_internals/_sourceFile')
+const { checkPages, readGuides } = require('./_internals/_guides')
 
 /* global env */
 
@@ -35,6 +36,7 @@ function publish (taffyData, opts) {
   // Ready the layout renderer
   const render = layout(pinet)
   let pkg = null
+  let guides = []
 
   _log('Starting Write...')
   _log('Destination:', opts.destination)
@@ -59,11 +61,39 @@ function publish (taffyData, opts) {
           pkg = doclet
         }
       })
+    })
+    // If the user has a folder of guides then read those first, since every page has them in its nav
+    // If the folder can't be found let the user know and continue without it
+    .then(() => {
+      if (pinet.guides) {
+        _log('Reading Guides...')
+        return readGuides(pinet.guides)
+          .catch(err => {
+            if (err.code === 'ENOENT') {
+              console.error(`Guides could not be found at ${pinet.guides}. Continuing without...`)
+              return []
+            }
+
+            throw err
+          })
+      }
+
+      _log('No Guides Found Skipping...')
+      return []
+    })
+    .then(found => {
+      guides = checkPages(found, [
+        'index.html',
+        'documentation.html',
+        'changelog.html',
+        ...(pinet.genSources ? navList.map(({ name }) => _sourceFile(name)) : [])
+      ])
 
       // Start writing the rendered out documentation html into an html file
       _log('Writing Main Documentation HTML...')
       return fs.writeFile(dest('documentation.html'), render(children, navList, {
         pkg,
+        guides,
         changelog: pinet.changelog
       }))
     })
@@ -81,14 +111,26 @@ function publish (taffyData, opts) {
       return Promise.all(sourceHtml.filter(Boolean).map(({ name, html }) =>
         fs.writeFile(dest(_sourceFile(name)), render(html, navList, {
           pkg,
+          guides,
           changelog: pinet.changelog
         }))))
+    })
+    // Every guide gets its own page, with its title in the browser tab
+    .then(() => {
+      _log('Writing Guides HTML...')
+      return Promise.all(guides.map(({ page, title, html }) =>
+        fs.writeFile(dest(page), layout({ ...pinet, title: `${title} | ${pinet.title || 'Documentation'}` })([], navList, {
+          pkg,
+          guides,
+          changelog: pinet.changelog
+        }, html))))
     })
     // Create the primary index html for the main home page and write it
     .then(() => {
       _log('Writing Index HTML...')
       return fs.writeFile(dest('index.html'), render([], navList, {
         pkg,
+        guides,
         changelog: pinet.changelog
       }, opts.readme))
     })
@@ -123,6 +165,7 @@ function publish (taffyData, opts) {
         _log('Writing Changelog HTML...')
         return fs.writeFile(dest('changelog.html'), render([], navList, {
           pkg,
+          guides,
           changelog: pinet.changelog
         }, marked.parse(data)))
       }

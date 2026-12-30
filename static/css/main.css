@@ -1,5 +1,4 @@
 :root {
-  --border: hsl(0, 0%, 89%);
   --primary: hsl(208, 29%, 48%);
   --primary-lighter: hsl(208, 29%, 88%);
   --primary-darker: hsl(208, 29%, 38%);
@@ -8,6 +7,16 @@
   --white: hsl(0, 0%, 100%);
   --jet: hsl(120, 1%, 17%);
   --lightgrey: hsl(60, 3%, 93%);
+
+  /* These change with the color scheme, the light ones are at the bottom */
+  --border: hsl(0, 3%, 36%);
+  --link: hsl(208, 65%, 76%);
+  --hover: hsl(208, 12%, 30%);
+  --muted: hsl(208, 10%, 72%);
+  --tag: hsl(208, 85%, 86%);
+  --tag-background: hsl(208, 24%, 30%);
+  --code: hsl(30, 45%, 84%);
+  --code-background: hsl(0, 4%, 29%);
 
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   color-scheme: light dark;
@@ -28,10 +37,15 @@ table {
   border-collapse: collapse;
 }
 
+a {
+  color: var(--link);
+}
+
 code {
-  color: var(--jet);
-  background: var(--border);
-  padding: 0.1rem 0.5rem;
+  color: var(--code);
+  background: var(--code-background);
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
 }
 
 .section__title {
@@ -39,9 +53,10 @@ code {
 }
 
 .tag {
-  background: var(--primary-lighter);
-  color: var(--primary);
-  padding: 0.2rem;
+  background: var(--tag-background);
+  color: var(--tag);
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
 }
 
 .grid {
@@ -51,7 +66,7 @@ code {
   height: 100%;
   grid-template-areas: 'aside main'
                        'aside foot';
-  grid-template-columns: 15% 85%;
+  grid-template-columns: 17rem minmax(0, 1fr);
 }
 
 aside {
@@ -60,7 +75,8 @@ aside {
   left: 0;
   bottom: 0;
   height: 100%;
-  width: 15%;
+  width: 17rem;
+  box-sizing: border-box;
   grid-area: aside;
   overflow: auto;
   display: block;
@@ -83,8 +99,9 @@ aside {
 }
 
 .pagenav__links {
-  display: grid;
-  grid-template-columns: 50% 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .pagenav__link {
@@ -93,13 +110,11 @@ aside {
   color: var(--primary-lighter);
 }
 
-.pagenav__link:hover {
-  transition: 0.2s ease-in;
-  color: var(--font);
-}
-
-.pagenav__link:last-child {
-  border-right: none;
+.pagenav__link:hover,
+.pagenav__link[aria-current] {
+  color: var(--white);
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
 }
 
 main {
@@ -112,8 +127,13 @@ footer {
   grid-area: foot;
   padding: 0.8rem 1rem;
   background-color: var(--char);
+  color: var(--lightgrey);
   text-align: center;
   border-top: 1px solid var(--border);
+}
+
+footer a {
+  color: var(--primary-lighter);
 }
 
 .container {
@@ -125,9 +145,10 @@ footer {
   margin-bottom: 0.7rem;
   background-color: var(--char);
   padding: 0.6rem;
-  box-shadow: 0 0 0 1px #ccc;
+  box-shadow: 0 0 0 1px var(--border);
   border: 1px solid var(--char);
   border-radius: 2px;
+  overflow-wrap: break-word;
 }
 
 .wrapper:first-child {
@@ -143,15 +164,24 @@ footer {
   height: 100%;
 }
 
+/* Stays in view while the list below it scrolls */
+.search {
+  position: sticky;
+  top: 0;
+  padding: 0.7rem;
+  background-color: var(--char);
+  z-index: 1;
+}
+
 .filter {
-  margin-left: 1.2rem;
-  margin-top: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
   padding: 0.5rem;
-  width: 75%;
+  font-size: 0.95rem;
 }
 
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 .title {
@@ -173,42 +203,50 @@ footer {
 }
 
 .nav {
-  padding-left: 0;
-  background-color: var(--char);
+  margin: 0;
+  padding: 0;
 }
 
-.nav__item {
-  margin-top: 0.4rem;
-  overflow: auto;
+.nav__section {
+  margin-bottom: 1rem;
 }
 
-.nav__item:first-child {
-  margin-top: 0;
+.nav__title,
+.nav__empty {
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border-left: 3px solid transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.nav__title {
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.nav__title:hover {
+  color: inherit;
 }
 
 .nav__link {
-  color: var(--primary-lighter);
+  display: block;
+  padding: 0.3rem 0.7rem;
+  border-left: 3px solid transparent;
+  color: inherit;
+  font-size: 0.95rem;
   text-decoration: none;
-  padding: 0.5rem 0.7rem;
-  display: grid;
-  grid-template-columns: 50% 50%;
-  align-items: center;
-}
-
-.nav__name {
-  grid-column: 1;
-}
-
-.nav__type {
-  justify-self: end;
-  grid-column: 2;
-  width: auto;
+  overflow-wrap: anywhere;
 }
 
 .nav__link:hover {
-  transition: 0.2s ease-in;
-  color: #FFF;
-  background-color: var(--primary);
+  background-color: var(--hover);
+}
+
+.nav__link[aria-current] {
+  border-left-color: var(--primary);
+  background-color: var(--hover);
+  font-weight: bold;
 }
 
 .details__tag {
@@ -225,7 +263,13 @@ footer {
 
 .tables {
   display: grid;
-  grid-template-columns: 50% 50%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* A table that is too wide scrolls by itself, instead of the whole page */
+.params,
+.returns {
+  overflow-x: auto;
 }
 
 .returns {
@@ -256,6 +300,22 @@ footer {
 
 th {
   text-align: left;
+}
+
+/* Tables from markdown, like the ones in guides and the README */
+.wrapper > table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+}
+
+.wrapper > table th,
+.wrapper > table td {
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .params__th {
@@ -314,7 +374,7 @@ th {
   position: relative;
   width: 2.5em;
   height: .3125rem;
-  background: #000;
+  background: currentColor;
   transition: 0.3s;
   border-radius: 2.5rem;
 }
@@ -323,7 +383,7 @@ th {
   content: "";
   height: .3125rem;
   width: 2.5rem;
-  background: #000;
+  background: currentColor;
   position: absolute;
   z-index: -1;
   transition: 0.3s 0.25s;
@@ -405,7 +465,7 @@ th {
   z-index: 1;
 }
 
-@media only screen and (min-width: 320px) and (max-width: 680px) {
+@media only screen and (max-width: 860px) {
 
   body {
     overflow-x: hidden;
@@ -420,7 +480,7 @@ th {
     top: 0;
     right: 0;
     bottom: 0;
-    width: 75%;
+    width: min(80%, 20rem);
     left: -100%;
     z-index: 3;
     transition: left 0.2s;
@@ -434,7 +494,7 @@ th {
   }
 
   .tables {
-    grid-template-columns: 100%;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .returns {
@@ -456,33 +516,39 @@ th {
 }
 
 @media (prefers-color-scheme: light) {
+  :root {
+    --border: hsl(0, 0%, 86%);
+    --link: hsl(208, 60%, 36%);
+    --hover: hsl(208, 29%, 92%);
+    --muted: hsl(208, 8%, 40%);
+    --tag: hsl(208, 40%, 30%);
+    --tag-background: hsl(208, 29%, 90%);
+    --code: hsl(208, 20%, 22%);
+    --code-background: hsl(208, 12%, 93%);
+  }
+
   body {
     color: var(--jet);
     background-color: var(--lightgrey);
   }
 
-  aside {
-    background-color: var(--lightgrey);
-  }
-
-  .nav {
+  aside,
+  .search,
+  .wrapper {
     background-color: var(--white);
   }
 
   .wrapper {
-    background-color: var(--white);
     border-color: var(--white);
   }
 
   .title {
     color: var(--font);
-    margin-top: 0;
   }
 
-  .nav__link,
   .title__params,
   .params__type,
   .params__td--optional {
-    color: var(--primary);
+    color: var(--primary-darker);
   }
 }

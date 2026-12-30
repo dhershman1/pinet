@@ -1,5 +1,35 @@
 # Changelog
 
+## v2.1.0
+
+### New
+
+- Added a `guides` option, every markdown file in that folder becomes its own page with a link in the nav
+  - Headings in guides have ids, and guides can link to each other by file name
+  - Nothing changes when the option is not used
+
+### Changed
+
+- Functions in the nav are grouped under their category, instead of repeating it on every line
+  - Categories can be closed, and stay that way while you browse
+- The nav shows which page or function is open, and keeps it in view
+- The search stays in view while scrolling, the closest match opens when pressing enter, and it says when nothing was found
+  - Fuzzy matches only show up when nothing else matches
+- The nav has a fixed width and more compact lines, so more of it fits on the screen
+- Added `npm run docs:serve` to view the example docs while working on Pinet
+- New colors for inline code, tags, links, borders, and code comments, so they are easier to read in dark mode
+- Custom styles for `.nav__name`, `.nav__type`, or `.tag` inside of the nav no longer do anything, those elements are gone
+
+### Fixed
+
+- Pressing enter in the search now also works on pages other than the documentation page
+- Pressing enter in an empty search no longer jumps to the first function
+- On small screens the menu closes after picking something, and its button is visible in dark mode
+- Links at the top of the nav are no longer cut off on smaller screens
+- Wide tables scroll by themselves on small screens, instead of the whole page
+- The footer is readable in light mode
+- Tables in the README and changelog have the same borders and spacing as the rest
+
 ## v2.0.0
 
 ### Breaking Changes

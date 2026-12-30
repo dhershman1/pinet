@@ -86,6 +86,7 @@ All of these go in the `pinet` section of your jsdoc config, and all of them are
 | `title` | `String` | The title of your documentation pages, defaults to `Documentation` |
 | `genSources` | `Boolean` | Generate a source code page for each function and link to it |
 | `changelog` | `String` | Path to a markdown changelog, it gets its own page and a link in the nav |
+| `guides` | `String` | Path to a folder of markdown guides, see [Guides](#guides) |
 | `links` | `Array` | Extra links for the nav, each one is an object with a `name` and a `link` |
 | `lang` | `String` | The `lang` attribute of the `html` tag, defaults to `en` |
 | `customTags` | `Array` | Names of custom tags to show in each functions details list, see [Custom Tags](#custom-tags) |
@@ -124,6 +125,23 @@ A full example:
   }
 }
 ```
+
+## Guides
+
+Point `guides` at a folder of markdown files, and each one becomes its own page with a link in the nav:
+
+```json
+{
+  "pinet": {
+    "guides": "./guides"
+  }
+}
+```
+
+- The first heading is the title of the guide
+- Guides are ordered by file name. A number in front, like `01-getting-started.md`, is left out of the page name: `getting-started.html`
+- Guides can link to each other by file name, like `[routes](02-routes.md#params)`, so the links work on Github as well
+- The build fails when a guide has the same page name as another page, like the source page of a function
 
 ## Custom Tags
 
