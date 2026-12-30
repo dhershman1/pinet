@@ -9,7 +9,7 @@ test('source -- builds a highlighted page for the whole file', async () => {
   const result = await source({ name: 'add', meta: { path: fixtures, filename: 'add.js' } })
 
   assert.equal(result.name, 'add')
-  assert.match(result.html, /^<div class="source__wrapper"><h2 class="source__header">add<\/h2><pre class="source__code"><code class="hljs javascript">/)
+  assert.match(result.html, /^<div class="source__wrapper"><h1 class="source__header">add<\/h1><pre class="source__code"><code class="hljs javascript">/)
   // Keywords from across the file are highlighted, not just the first few characters
   assert.match(result.html, /<span class="hljs-keyword">function<\/span>/)
   assert.match(result.html, /<span class="hljs-keyword">return<\/span>/)
@@ -19,7 +19,7 @@ test('source -- builds a highlighted page for the whole file', async () => {
 test('source -- escapes the name', async () => {
   const result = await source({ name: '<add>', meta: { path: fixtures, filename: 'add.js' } })
 
-  assert.match(result.html, /<h2 class="source__header">&lt;add&gt;<\/h2>/)
+  assert.match(result.html, /<h1 class="source__header">&lt;add&gt;<\/h1>/)
 })
 
 test('source -- resolves null for files that cannot be read', async t => {

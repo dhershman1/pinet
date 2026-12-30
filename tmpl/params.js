@@ -79,7 +79,7 @@ function params (paramsList = []) {
   return table({ class: 'params__table' }, [
     thead({ class: 'params__thead' }, [
       tr({ class: 'params__tr' }, map(({ key, label }) =>
-        th({ class: `params__th params__th--${key}` }, [label]), cols))
+        th({ class: `params__th params__th--${key}`, scope: 'col' }, [label]), cols))
     ]),
     tbody({ class: 'params__tbody' }, map(p =>
       tr({ class: 'params__tr' }, map(({ key, cell }) =>

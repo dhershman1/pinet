@@ -51,7 +51,11 @@ function createSourceLink (doclet) {
   return dd({ class: 'details__data' }, [
     ul({ class: 'dummy' }, [
       li({}, [
-        a({ href: _sourceFile(doclet.name), target: '_blank' }, [text('See Source')])
+        a({
+          href: _sourceFile(doclet.name),
+          target: '_blank',
+          'aria-label': `See Source of ${doclet.name}, opens in a new tab`
+        }, [text('See Source')])
       ])
     ])
   ])

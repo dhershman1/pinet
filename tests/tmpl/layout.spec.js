@@ -30,13 +30,13 @@ test('layout -- uses the title, language, and meta options', () => {
 })
 
 test('layout -- renders children into main', () => {
-  assert.match(layout({})(['<div>one</div>', '<div>two</div>'], [], extras), /<main><div>one<\/div><div>two<\/div><\/main>/)
+  assert.match(layout({})(['<div>one</div>', '<div>two</div>'], [], extras), /<main id="pinet-content" tabindex="-1"><div>one<\/div><div>two<\/div><\/main>/)
 })
 
 test('layout -- renders a page of html into a wrapper instead of the children', () => {
   const html = layout({})(['<div>ignored</div>'], [], extras, '<h1>Readme</h1>')
 
-  assert.match(html, /<main><div class="wrapper"><h1>Readme<\/h1><\/div><\/main>/)
+  assert.match(html, /<main id="pinet-content" tabindex="-1"><div class="wrapper"><h1>Readme<\/h1><\/div><\/main>/)
   assert.doesNotMatch(html, /ignored/)
 })
 
@@ -49,7 +49,31 @@ test('layout -- highlights code blocks in a page of html', () => {
 test('layout -- renders the nav', () => {
   const html = layout({ links: [{ name: 'Github', link: 'https://github.com/x' }] })([], [{ name: 'add', cat: 'Math' }], extras)
 
-  assert.match(html, /<aside class="side-nav">/)
+  assert.match(html, /<nav class="side-nav" id="pinet-nav" aria-label="Documentation">/)
   assert.match(html, /data-name="add"/)
   assert.match(html, /href="https:\/\/github\.com\/x"/)
+})
+
+test('layout -- the first link skips to the content', () => {
+  const html = layout({})([], [], extras)
+
+  assert.match(html, /<div class="grid"><a class="skip-link" href="#pinet-content">Skip to content<\/a>/)
+  assert.match(html, /<main id="pinet-content"/)
+})
+
+test('layout -- the menu button says what it controls', () => {
+  const html = layout({})([], [], extras)
+
+  assert.match(html, /<button class="menu-button" type="button" aria-expanded="false" aria-controls="pinet-nav">Menu<\/button>/)
+  assert.match(html, /<nav class="side-nav" id="pinet-nav"/)
+})
+
+test('layout -- picks the theme before anything is drawn', () => {
+  assert.match(layout({})([], [], extras), /<script src="static\/js\/theme\.js"><\/script><\/head>/)
+})
+
+test('layout -- puts a box around markdown tables so they can scroll', () => {
+  const html = layout({})([], [], extras, '<table><tr><td>1</td></tr></table><p>text</p><table class="a"></table>')
+
+  assert.match(html, /<div class="table-scroll"><table><tr><td>1<\/td><\/tr><\/table><\/div><p>text<\/p><div class="table-scroll"><table class="a"><\/table><\/div>/)
 })

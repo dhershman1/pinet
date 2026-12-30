@@ -3,7 +3,7 @@
  */
 const fs = require('node:fs/promises')
 const path = require('node:path')
-const { code, div, escape, h2, pre, text } = require('../engine')
+const { code, div, escape, h1, pre, text } = require('../engine')
 const { highlight } = require('../_internals/_highlight')
 
 /**
@@ -19,7 +19,7 @@ function source (doclet) {
     .then(sourceCode => ({
       name: doclet.name,
       html: div({ class: 'source__wrapper' }, [
-        h2({ class: 'source__header' }, [escape(doclet.name)]),
+        h1({ class: 'source__header' }, [escape(doclet.name)]),
         pre({ class: 'source__code' }, [
           code({ class: 'hljs javascript' }, [text(highlight(sourceCode, 'javascript'))])
         ])

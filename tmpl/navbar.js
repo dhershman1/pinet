@@ -1,5 +1,5 @@
 const { capitalize, concat, filter, map } = require('kyanite')
-const { a, aside, compile, div, escape, input, span, text, ul, p, li } = require('../engine')
+const { a, compile, div, escape, input, span, text, ul, p, li } = require('../engine')
 
 /**
  * Builds a section of the nav, one with a title can be closed
@@ -69,13 +69,11 @@ function buildPageNav (packageJson, changelog, links = []) {
       compile('strong', {}, [escape(capitalize(name))]),
       span({ class: 'pagenav__version' }, [escape(` v${version}`)])
     ]),
-    p({ class: 'pagenav__links' }, map(({ name, link }) =>
-      a({
-        class: 'pagenav__link',
-        href: link
-      },
-      [escape(name)]),
-    concat(links, defaultLinks)))
+    ul({ class: 'pagenav__links' }, map(({ name, link }) =>
+      li({}, [a({ class: 'pagenav__link', href: link }, [escape(name)])]),
+    concat(links, defaultLinks))),
+    // The theme script shows this one, without scripts it would not do anything
+    compile('button', { class: 'theme-toggle', type: 'button', hidden: '' }, [text('Dark mode')])
   ])
 }
 
@@ -90,14 +88,15 @@ function buildPageNav (packageJson, changelog, links = []) {
  * @param {Object} param2.changelog The changelog markdown information
  */
 function navbar (nav, { links }, { pkg, guides = [], changelog }) {
-  return aside({ class: 'side-nav' }, [
+  return compile('nav', { class: 'side-nav', id: 'pinet-nav', 'aria-label': 'Documentation' }, [
     buildPageNav(pkg, changelog, links),
-    div({ class: 'search' }, [
+    div({ class: 'search', role: 'search' }, [
       input({ class: 'filter', type: 'search', id: 'pinetFilter', placeholder: 'Search', 'aria-label': 'Search' })
     ]),
     ...buildGuideNav(guides),
     ...buildFunctionNav(nav, guides.length > 0),
-    p({ class: 'nav__empty hidden' }, [text('Nothing found')])
+    // Screen readers read this out when it changes
+    p({ class: 'nav__empty', role: 'status' }, [])
   ])
 }
 

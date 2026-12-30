@@ -1,8 +1,9 @@
 const search = document.getElementById('pinetFilter')
 const sidebar = document.querySelector('.side-nav')
-const trigger = document.getElementById('nav-trigger')
+const menuButton = document.querySelector('.menu-button')
+const covered = document.querySelectorAll('main, footer')
 const sections = Array.from(document.querySelectorAll('.nav__section'))
-const empty = document.querySelector('.nav__empty')
+const status = document.querySelector('.nav__empty')
 const pageLinks = Array.from(document.querySelectorAll('.pagenav__link'))
 const items = Array.from(document.querySelectorAll('.nav__item')).map(el => ({
   el,
@@ -18,8 +19,17 @@ const items = Array.from(document.querySelectorAll('.nav__item')).map(el => ({
 // The place of the fuzzy match in the list of the rank function
 const fuzzyScore = 4
 
+// Browsers can block storage, everything is open then
+function readClosed () {
+  try {
+    return JSON.parse(sessionStorage.getItem('pinet-closed') ?? '[]')
+  } catch {
+    return []
+  }
+}
+
 // The titles of the sections that were closed, remembered until the browser tab is closed
-const closed = new Set(JSON.parse(sessionStorage.getItem('pinet-closed') ?? '[]'))
+const closed = new Set(readClosed())
 
 function getTitle (section) {
   return section.querySelector('.nav__title')?.textContent
@@ -72,7 +82,10 @@ function filterItems () {
     section.classList.toggle('hidden', !section.querySelector('.nav__item:not(.hidden)'))
     section.open = value !== '' || !closed.has(getTitle(section))
   })
-  empty.classList.toggle('hidden', sections.some(section => !section.classList.contains('hidden')))
+
+  const count = items.filter(({ el }) => !el.classList.contains('hidden')).length
+
+  status.textContent = value && (count ? `${count} found` : 'Nothing found')
 }
 
 // Marks the page or function that is open, and makes sure it is in view
@@ -108,6 +121,36 @@ function markCurrent () {
   }
 }
 
+// Moves the keyboard along to a function on this page, or it would stay behind in the search
+function focusTarget ({ hash, pathname }) {
+  const target = pathname === location.pathname && hash && document.getElementById(decodeURIComponent(hash.slice(1)))
+
+  if (target) {
+    target.tabIndex = -1
+    target.focus({ preventScroll: true })
+  }
+}
+
+function toggleMenu (isOpen) {
+  document.body.classList.toggle('menu-open', isOpen)
+  menuButton.setAttribute('aria-expanded', isOpen)
+  // Keeps the keyboard and screen readers out of the page while the menu covers it
+  covered.forEach(el => { el.inert = isOpen })
+}
+
+// Things that scroll need to be reachable, or they can not be scrolled with the keyboard
+function markScrollable () {
+  document.querySelectorAll('pre code, .params, .returns, .table-scroll').forEach(el => {
+    if (el.scrollWidth > el.clientWidth) {
+      el.tabIndex = 0
+      el.setAttribute('role', 'group')
+      el.setAttribute('aria-label', el.matches('code') ? 'Code' : 'Table')
+    } else {
+      ['tabindex', 'role', 'aria-label'].forEach(name => el.removeAttribute(name))
+    }
+  })
+}
+
 search.addEventListener('input', filterItems)
 
 search.addEventListener('keydown', ({ key }) => {
@@ -116,6 +159,7 @@ search.addEventListener('keydown', ({ key }) => {
 
   if (best) {
     best.link.click()
+    focusTarget(best.link)
   }
 })
 
@@ -129,18 +173,35 @@ sections.forEach(section => section.querySelector('.nav__title')?.addEventListen
     closed.delete(title)
   }
 
-  sessionStorage.setItem('pinet-closed', JSON.stringify([...closed]))
+  try {
+    sessionStorage.setItem('pinet-closed', JSON.stringify([...closed]))
+  } catch {}
 }))
 
-// On small screens the nav covers the page, so close it once something is picked
+menuButton.addEventListener('click', () => toggleMenu(true))
+document.querySelector('.overlay').addEventListener('click', () => toggleMenu(false))
+
+document.addEventListener('keydown', ({ key }) => {
+  if (key === 'Escape' && document.body.classList.contains('menu-open')) {
+    toggleMenu(false)
+    menuButton.focus()
+  }
+})
+
+// The menu covers the page, so close it once something is picked
 sidebar.addEventListener('click', ({ target }) => {
   if (target.closest('a')) {
-    trigger.checked = false
+    toggleMenu(false)
   }
 })
 
 window.addEventListener('hashchange', markCurrent)
+window.addEventListener('resize', () => {
+  toggleMenu(false)
+  markScrollable()
+})
 
 // Browsers can keep what was typed when going back to a page
 filterItems()
 markCurrent()
+markScrollable()

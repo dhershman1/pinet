@@ -86,3 +86,11 @@ test('navbar -- escapes names and encodes links', () => {
 test('navbar -- includes the search filter', () => {
   assert.match(navbar([], {}, { pkg }), /<input class="filter" type="search" id="pinetFilter" placeholder="Search" aria-label="Search">/)
 })
+
+test('navbar -- has a hidden theme button for the script to show', () => {
+  assert.match(navbar([], {}, { pkg }), /<button class="theme-toggle" type="button" hidden="">/)
+})
+
+test('navbar -- has a place to read out how many results there are', () => {
+  assert.match(navbar([], {}, { pkg }), /<p class="nav__empty" role="status"><\/p>/)
+})

@@ -33,8 +33,11 @@ function publish (taffyData, opts) {
   const children = []
   const navList = []
   const sources = []
-  // Ready the layout renderer
-  const render = layout(pinet)
+  // Ready the layout renderer, every page has its own title so tabs and screen readers can tell them apart
+  const render = name => layout({
+    ...pinet,
+    title: [name, pinet.title].filter(Boolean).join(' | ')
+  })
   let pkg = null
   let guides = []
 
@@ -91,7 +94,10 @@ function publish (taffyData, opts) {
 
       // Start writing the rendered out documentation html into an html file
       _log('Writing Main Documentation HTML...')
-      return fs.writeFile(dest('documentation.html'), render(children, navList, {
+      return fs.writeFile(dest('documentation.html'), render('Documentation')([
+        engine.h1({ class: 'visually-hidden' }, ['Documentation']),
+        ...children
+      ], navList, {
         pkg,
         guides,
         changelog: pinet.changelog
@@ -109,7 +115,7 @@ function publish (taffyData, opts) {
     .then(sourceHtml => {
       _log('Writing Source Code HTML Files...')
       return Promise.all(sourceHtml.filter(Boolean).map(({ name, html }) =>
-        fs.writeFile(dest(_sourceFile(name)), render(html, navList, {
+        fs.writeFile(dest(_sourceFile(name)), render(`${name} source`)([html], navList, {
           pkg,
           guides,
           changelog: pinet.changelog
@@ -119,7 +125,7 @@ function publish (taffyData, opts) {
     .then(() => {
       _log('Writing Guides HTML...')
       return Promise.all(guides.map(({ page, title, html }) =>
-        fs.writeFile(dest(page), layout({ ...pinet, title: `${title} | ${pinet.title || 'Documentation'}` })([], navList, {
+        fs.writeFile(dest(page), render(title)([], navList, {
           pkg,
           guides,
           changelog: pinet.changelog
@@ -128,7 +134,7 @@ function publish (taffyData, opts) {
     // Create the primary index html for the main home page and write it
     .then(() => {
       _log('Writing Index HTML...')
-      return fs.writeFile(dest('index.html'), render([], navList, {
+      return fs.writeFile(dest('index.html'), render()([], navList, {
         pkg,
         guides,
         changelog: pinet.changelog
@@ -163,7 +169,7 @@ function publish (taffyData, opts) {
     .then(data => {
       if (data) {
         _log('Writing Changelog HTML...')
-        return fs.writeFile(dest('changelog.html'), render([], navList, {
+        return fs.writeFile(dest('changelog.html'), render('Changelog')([], navList, {
           pkg,
           guides,
           changelog: pinet.changelog

@@ -8,15 +8,21 @@
   --jet: hsl(120, 1%, 17%);
   --lightgrey: hsl(60, 3%, 93%);
 
-  /* These change with the color scheme, the light ones are at the bottom */
-  --border: hsl(0, 3%, 36%);
-  --link: hsl(208, 65%, 76%);
-  --hover: hsl(208, 12%, 30%);
-  --muted: hsl(208, 10%, 72%);
-  --tag: hsl(208, 85%, 86%);
-  --tag-background: hsl(208, 24%, 30%);
-  --code: hsl(30, 45%, 84%);
-  --code-background: hsl(0, 4%, 29%);
+  /* The first color is for light mode, the second one for dark mode */
+  --page: light-dark(hsl(208, 13%, 80%), var(--jet));
+  --surface: light-dark(hsl(208, 16%, 88%), var(--char));
+  --text: light-dark(hsl(210, 14%, 18%), var(--lightgrey));
+  --heading: light-dark(hsl(210, 14%, 22%), var(--white));
+  --accent: light-dark(hsl(208, 38%, 31%), var(--primary-lighter));
+  --border: light-dark(hsl(208, 11%, 71%), hsl(0, 3%, 36%));
+  --link: light-dark(hsl(208, 65%, 29%), hsl(208, 65%, 76%));
+  --hover: light-dark(hsl(208, 19%, 80%), hsl(208, 12%, 30%));
+  --muted: light-dark(hsl(208, 11%, 33%), hsl(208, 10%, 72%));
+  --tag: light-dark(hsl(208, 45%, 23%), hsl(208, 85%, 86%));
+  --tag-background: light-dark(hsl(208, 26%, 78%), hsl(208, 24%, 30%));
+  --field: light-dark(hsl(208, 18%, 93%), hsl(0, 4%, 17%));
+  --code: light-dark(hsl(208, 26%, 18%), hsl(30, 45%, 84%));
+  --code-background: light-dark(hsl(208, 14%, 80%), hsl(0, 4%, 29%));
 
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   color-scheme: light dark;
@@ -27,10 +33,54 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Set by the button in the nav, without it the system decides */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
-  background-color: var(--jet);
-  color: var(--lightgrey);
+  background-color: var(--page);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* The skip link moves here, an outline around the whole page would not help */
+main:focus {
+  outline: none;
+}
+
+/* Only there for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Out of view until it is reached with the keyboard */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.6rem 1rem;
+  background-color: var(--surface);
+  z-index: 4;
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
 }
 
 table {
@@ -69,8 +119,8 @@ code {
   grid-template-columns: 17rem minmax(0, 1fr);
 }
 
-aside {
-  background-color: var(--char);
+.side-nav {
+  background-color: var(--surface);
   position: fixed;
   left: 0;
   bottom: 0;
@@ -85,8 +135,12 @@ aside {
 
 .pagenav {
   text-align: center;
-  padding: 0.3rem 0.7rem;
-  background-color: var(--primary);
+  padding: 0.3rem 0.7rem 1rem;
+  background-color: var(--primary-darker);
+}
+
+.pagenav :focus-visible {
+  outline-color: var(--white);
 }
 
 .pagenav__title {
@@ -102,9 +156,13 @@ aside {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
 }
 
 .pagenav__link {
+  display: block;
   text-decoration: none;
   padding: 0.3rem;
   color: var(--primary-lighter);
@@ -117,6 +175,21 @@ aside {
   text-underline-offset: 0.3rem;
 }
 
+.theme-toggle {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--primary-lighter);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background-color: var(--primary);
+}
+
 main {
   grid-area: main;
   padding: 0 0.5rem 2rem 0.5rem;
@@ -126,14 +199,9 @@ main {
 footer {
   grid-area: foot;
   padding: 0.8rem 1rem;
-  background-color: var(--char);
-  color: var(--lightgrey);
+  background-color: var(--surface);
   text-align: center;
   border-top: 1px solid var(--border);
-}
-
-footer a {
-  color: var(--primary-lighter);
 }
 
 .container {
@@ -143,20 +211,25 @@ footer a {
 
 .wrapper {
   margin-bottom: 0.7rem;
-  background-color: var(--char);
+  background-color: var(--surface);
   padding: 0.6rem;
   box-shadow: 0 0 0 1px var(--border);
-  border: 1px solid var(--char);
+  border: 1px solid var(--surface);
   border-radius: 2px;
   overflow-wrap: break-word;
 }
 
-.wrapper:first-child {
+.wrapper:first-child,
+.visually-hidden + .wrapper {
   margin-top: 0.4rem;
 }
 
 .wrapper h3 {
   margin-bottom: 0.1rem;
+}
+
+.wrapper img {
+  max-width: 100%;
 }
 
 .wrapper p > img {
@@ -169,7 +242,7 @@ footer a {
   position: sticky;
   top: 0;
   padding: 0.7rem;
-  background-color: var(--char);
+  background-color: var(--surface);
   z-index: 1;
 }
 
@@ -178,6 +251,15 @@ footer a {
   box-sizing: border-box;
   padding: 0.5rem;
   font-size: 0.95rem;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  background-color: var(--field);
+  color: var(--text);
+}
+
+.filter::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 .hidden {
@@ -185,12 +267,12 @@ footer a {
 }
 
 .title {
-  color: var(--white);
+  color: var(--heading);
   margin-top: 0;
 }
 
 .title__params {
-  color: var(--primary-lighter);
+  color: var(--accent);
 }
 
 .details {
@@ -303,17 +385,16 @@ th {
 }
 
 /* Tables from markdown, like the ones in guides and the README */
-.wrapper > table {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  box-sizing: border-box;
+.table-scroll {
   overflow-x: auto;
+}
+
+.table-scroll table {
   border: 1px solid var(--border);
 }
 
-.wrapper > table th,
-.wrapper > table td {
+.table-scroll th,
+.table-scroll td {
   padding: 0.5rem 0.7rem;
   border-bottom: 1px solid var(--border);
 }
@@ -332,135 +413,36 @@ th {
 }
 
 .params__type {
-  color: var(--primary-lighter);
+  color: var(--accent);
 }
 
 .params__td--optional {
-  color: var(--primary-lighter);
+  color: var(--accent);
 }
 
-/* navicon button */
-.navicon-button {
+/* The menu button and the menu itself, only on small screens */
+.menu-button,
+.overlay {
   display: none;
-  position: relative;
-  padding: 2.0625rem 1.5rem;
-  transition: 0.25s;
-  cursor: pointer;
-  -webkit-user-select: none;
-     -moz-user-select: none;
-      -ms-user-select: none;
-          user-select: none;
-  opacity: .8;
-}
-.navicon-button .navicon:before, .navicon-button .navicon:after {
-  transition: 0.25s;
-}
-.navicon-button:hover {
-  transition: 0.5s;
-  opacity: 1;
-}
-.navicon-button:hover .navicon:before, .navicon-button:hover .navicon:after {
-  transition: 0.25s;
-}
-.navicon-button:hover .navicon:before {
-  top: .825rem;
-}
-.navicon-button:hover .navicon:after {
-  top: -.825rem;
 }
 
-/* navicon */
-.navicon {
-  position: relative;
-  width: 2.5em;
-  height: .3125rem;
-  background: currentColor;
-  transition: 0.3s;
-  border-radius: 2.5rem;
-}
-.navicon:before, .navicon:after {
-  display: block;
-  content: "";
-  height: .3125rem;
-  width: 2.5rem;
-  background: currentColor;
-  position: absolute;
-  z-index: -1;
-  transition: 0.3s 0.25s;
-  border-radius: 1rem;
-}
-.navicon:before {
-  top: .625rem;
-}
-.navicon:after {
-  top: -.625rem;
-}
-
-/* open */
-.nav-trigger:checked + label:not(.steps) .navicon:before,
-.nav-trigger:checked + label:not(.steps) .navicon:after {
-  top: 0 !important;
-}
-
-.nav-trigger:checked + label .navicon:before,
-.nav-trigger:checked + label .navicon:after {
-  transition: 0.5s;
-}
-
-/* Minus */
-.nav-trigger:checked + label {
-  -webkit-transform: scale(0.75);
-          transform: scale(0.75);
-}
-
-/* × and + */
-.nav-trigger:checked + label.plus .navicon,
-.nav-trigger:checked + label.x .navicon {
-  background: transparent;
-}
-
-.nav-trigger:checked + label.plus .navicon:before,
-.nav-trigger:checked + label.x .navicon:before {
-  -webkit-transform: rotate(-45deg);
-          transform: rotate(-45deg);
-  background: #FFF;
-}
-
-.nav-trigger:checked + label.plus .navicon:after,
-.nav-trigger:checked + label.x .navicon:after {
-  -webkit-transform: rotate(45deg);
-          transform: rotate(45deg);
-  background: #FFF;
-}
-
-.nav-trigger:checked + label.plus {
-  -webkit-transform: scale(0.75) rotate(45deg);
-          transform: scale(0.75) rotate(45deg);
-}
-
-.nav-trigger:checked ~ aside {
-  left: 0 !important;
-}
-
-.nav-trigger:checked ~ .overlay {
-  display: block;
-}
-
-.nav-trigger {
+.menu-button {
   position: fixed;
-  top: 0;
-  clip: rect(0, 0, 0, 0);
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  z-index: 2;
 }
 
 .overlay {
-  display: none;
   position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background: hsla(0, 0%, 0%, 0.5);
   z-index: 1;
 }
@@ -475,22 +457,41 @@ th {
     font-size: 20px;
   }
 
-  aside {
-    display: block;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(80%, 20rem);
-    left: -100%;
-    z-index: 3;
-    transition: left 0.2s;
+  .side-nav {
+    position: static;
+    width: auto;
   }
 
-  .navicon-button {
-    display: inline-block;
+  /* A hidden menu can not be reached with the keyboard either */
+  .js .side-nav {
     position: fixed;
-    right: 0;
-    z-index: 2;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(80%, 20rem);
+    z-index: 3;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.2s, visibility 0.2s;
+  }
+
+  .js .menu-open .side-nav {
+    visibility: visible;
+    transform: none;
+  }
+
+  .js .menu-open .overlay,
+  .js .menu-button {
+    display: block;
+  }
+
+  /* Leaves room for the menu button, also when jumping to a function */
+  .js {
+    scroll-padding-top: 3.5rem;
+  }
+
+  .js main {
+    padding-top: 3rem;
   }
 
   .tables {
@@ -515,40 +516,8 @@ th {
   }
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --border: hsl(0, 0%, 86%);
-    --link: hsl(208, 60%, 36%);
-    --hover: hsl(208, 29%, 92%);
-    --muted: hsl(208, 8%, 40%);
-    --tag: hsl(208, 40%, 30%);
-    --tag-background: hsl(208, 29%, 90%);
-    --code: hsl(208, 20%, 22%);
-    --code-background: hsl(208, 12%, 93%);
-  }
-
-  body {
-    color: var(--jet);
-    background-color: var(--lightgrey);
-  }
-
-  aside,
-  .search,
-  .wrapper {
-    background-color: var(--white);
-  }
-
-  .wrapper {
-    border-color: var(--white);
-  }
-
-  .title {
-    color: var(--font);
-  }
-
-  .title__params,
-  .params__type,
-  .params__td--optional {
-    color: var(--primary-darker);
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
   }
 }

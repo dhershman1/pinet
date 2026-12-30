@@ -22,6 +22,8 @@ Yet another documentation template for [jsdoc](https://jsdoc.app/), built on a s
 - Clean single page documentation with a searchable nav, filterable by name or category
 - Optional source code pages for every function
 - Your README as the home page and your changelog as its own page
+- Light and dark mode, following the system or a button
+- Made to work with a keyboard and screen readers
 - Code highlighting done while your docs build, no scripts loaded from a CDN
 - Extra tags for functional libraries like `@category` and `@sig`
 
