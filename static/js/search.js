@@ -1,76 +1,207 @@
 const search = document.getElementById('pinetFilter')
-const navItems = Array.from(document.querySelectorAll('.nav__item'))
-// Maps the lowercase name used for searching back to the real name, since ids are case sensitive
-const functionMap = new Map(navItems.map(el => {
-  const name = el.getAttribute('data-name')
-
-  return [name.toLowerCase(), name]
+const sidebar = document.querySelector('.side-nav')
+const menuButton = document.querySelector('.menu-button')
+const covered = document.querySelectorAll('main, footer')
+const sections = Array.from(document.querySelectorAll('.nav__section'))
+const status = document.querySelector('.nav__empty')
+const pageLinks = Array.from(document.querySelectorAll('.pagenav__link'))
+const items = Array.from(document.querySelectorAll('.nav__item')).map(el => ({
+  el,
+  link: el.querySelector('.nav__link'),
+  section: el.closest('.nav__section'),
+  title: el.getAttribute('data-name'),
+  name: el.getAttribute('data-name').toLowerCase(),
+  category: el.getAttribute('data-cat').toLowerCase()
 }))
 
-/* eslint-disable no-labels */
+/* global location, sessionStorage */
 
-/* global location */
+// The place of the fuzzy match in the list of the rank function
+const fuzzyScore = 4
 
-// FuzzySearch taken directly from kyanite!
-const fuzzySearch = (needle, haystack) => {
-  const hLen = haystack.length
-  const nLen = needle.length
-  let j = 0
-
-  if (nLen > hLen) {
-    return false
+// Browsers can block storage, everything is open then
+function readClosed () {
+  try {
+    return JSON.parse(sessionStorage.getItem('pinet-closed') ?? '[]')
+  } catch {
+    return []
   }
-
-  if (nLen === hLen) {
-    return needle === haystack
-  }
-
-  outer: for (let i = 0; i < nLen; i++) {
-    const nChar = needle.charCodeAt(i)
-
-    for (j; j < hLen; j++) {
-      if (haystack.charCodeAt(j) === nChar) {
-        continue outer
-      }
-    }
-
-    return false
-  }
-
-  return true
 }
 
-search.onkeyup = ({ key, target }) => {
-  const search = target.value.toLowerCase()
+// The titles of the sections that were closed, remembered until the browser tab is closed
+const closed = new Set(readClosed())
 
-  if (key.toLowerCase() === 'enter') {
-    if (functionMap.has(search)) {
-      location.hash = functionMap.get(search)
-
-      return true
-    }
-
-    for (const [lower, name] of functionMap) {
-      if (fuzzySearch(search, lower)) {
-        location.hash = name
-
-        return true
-      }
-    }
-  }
-
-  return false
+function getTitle (section) {
+  return section.querySelector('.nav__title')?.textContent
 }
 
-search.oninput = ({ target }) => {
-  const val = target.value.toLowerCase()
+// Pinet turns characters that are not safe in a file name into `_` for its source pages
+function isSourcePage (name, page) {
+  return page.endsWith(`/${name.replace(/[^\w.-]/g, '_')}.html`)
+}
 
-  navItems.forEach(el => {
-    if (fuzzySearch(val, el.innerText.toLowerCase()) ||
-      fuzzySearch(val, el.getAttribute('data-cat').toLowerCase())) {
-      el.classList.remove('hidden')
+// Checks if every letter is in the text in the same order, so `wthbd` finds `withBody`
+function isFuzzyMatch (letters, text) {
+  let from = 0
+
+  return Array.from(letters).every(letter => {
+    const index = text.indexOf(letter, from)
+
+    from = index + 1
+
+    return index !== -1
+  })
+}
+
+// How well an item matches, lower is better and -1 is not at all
+function rank (value, { name, category }) {
+  return [
+    name === value,
+    name.startsWith(value),
+    name.includes(value),
+    category.startsWith(value),
+    isFuzzyMatch(value, name)
+  ].indexOf(true)
+}
+
+function findBest (value) {
+  return items
+    .map(item => ({ item, score: rank(value, item) }))
+    .filter(({ score }) => score !== -1)
+    .sort((a, b) => a.score - b.score)[0]?.item
+}
+
+function filterItems () {
+  const value = search.value.trim().toLowerCase()
+  const scores = items.map(item => rank(value, item))
+  // Fuzzy matches can look random, so those are only there when nothing else matches
+  const limit = scores.some(score => score !== -1 && score < fuzzyScore) ? fuzzyScore : fuzzyScore + 1
+
+  items.forEach(({ el }, index) => el.classList.toggle('hidden', scores[index] === -1 || scores[index] >= limit))
+  sections.forEach(section => {
+    section.classList.toggle('hidden', !section.querySelector('.nav__item:not(.hidden)'))
+    section.open = value !== '' || !closed.has(getTitle(section))
+  })
+
+  const count = items.filter(({ el }) => !el.classList.contains('hidden')).length
+
+  status.textContent = value && (count ? `${count} found` : 'Nothing found')
+}
+
+// Marks the page or function that is open, and makes sure it is in view
+function markCurrent () {
+  const here = new URL(location.href)
+
+  if (here.pathname.endsWith('/')) {
+    here.pathname += 'index.html'
+  }
+
+  const page = here.href.replace(/#.*/, '')
+  const links = [...pageLinks, ...items.map(({ link }) => link)]
+
+  // Guides have anchors of their own, those are still the same guide
+  const isCurrent = ({ href }) => href === here.href || href === page
+
+  links.forEach(link => isCurrent(link)
+    ? link.setAttribute('aria-current', 'page')
+    : link.removeAttribute('aria-current'))
+
+  const current = items.find(({ link }) => isCurrent(link)) ?? items.find(({ title }) => isSourcePage(title, page))
+
+  if (current) {
+    current.link.setAttribute('aria-current', 'page')
+    current.section.open = true
+
+    const box = current.link.getBoundingClientRect()
+    const top = search.getBoundingClientRect().bottom
+
+    if (box.top < top || box.bottom > sidebar.clientHeight) {
+      sidebar.scrollTop += box.top - sidebar.clientHeight / 2
+    }
+  }
+}
+
+// Moves the keyboard along to a function on this page, or it would stay behind in the search
+function focusTarget ({ hash, pathname }) {
+  const target = pathname === location.pathname && hash && document.getElementById(decodeURIComponent(hash.slice(1)))
+
+  if (target) {
+    target.tabIndex = -1
+    target.focus({ preventScroll: true })
+  }
+}
+
+function toggleMenu (isOpen) {
+  document.body.classList.toggle('menu-open', isOpen)
+  menuButton.setAttribute('aria-expanded', isOpen)
+  // Keeps the keyboard and screen readers out of the page while the menu covers it
+  covered.forEach(el => { el.inert = isOpen })
+}
+
+// Things that scroll need to be reachable, or they can not be scrolled with the keyboard
+function markScrollable () {
+  document.querySelectorAll('pre code, .params, .returns, .table-scroll').forEach(el => {
+    if (el.scrollWidth > el.clientWidth) {
+      el.tabIndex = 0
+      el.setAttribute('role', 'group')
+      el.setAttribute('aria-label', el.matches('code') ? 'Code' : 'Table')
     } else {
-      el.classList.add('hidden')
+      ['tabindex', 'role', 'aria-label'].forEach(name => el.removeAttribute(name))
     }
   })
 }
+
+search.addEventListener('input', filterItems)
+
+search.addEventListener('keydown', ({ key }) => {
+  const value = search.value.trim().toLowerCase()
+  const best = key === 'Enter' && value && findBest(value)
+
+  if (best) {
+    best.link.click()
+    focusTarget(best.link)
+  }
+})
+
+sections.forEach(section => section.querySelector('.nav__title')?.addEventListener('click', () => {
+  const title = getTitle(section)
+
+  // This runs right before the browser opens or closes it
+  if (section.open) {
+    closed.add(title)
+  } else {
+    closed.delete(title)
+  }
+
+  try {
+    sessionStorage.setItem('pinet-closed', JSON.stringify([...closed]))
+  } catch {}
+}))
+
+menuButton.addEventListener('click', () => toggleMenu(true))
+document.querySelector('.overlay').addEventListener('click', () => toggleMenu(false))
+
+document.addEventListener('keydown', ({ key }) => {
+  if (key === 'Escape' && document.body.classList.contains('menu-open')) {
+    toggleMenu(false)
+    menuButton.focus()
+  }
+})
+
+// The menu covers the page, so close it once something is picked
+sidebar.addEventListener('click', ({ target }) => {
+  if (target.closest('a')) {
+    toggleMenu(false)
+  }
+})
+
+window.addEventListener('hashchange', markCurrent)
+window.addEventListener('resize', () => {
+  toggleMenu(false)
+  markScrollable()
+})
+
+// Browsers can keep what was typed when going back to a page
+filterItems()
+markCurrent()
+markScrollable()

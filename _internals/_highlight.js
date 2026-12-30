@@ -70,4 +70,4 @@ function highlightBlocks (html = '') {
   })
 }
 
-module.exports = { highlight, highlightBlocks }
+module.exports = { decode, highlight, highlightBlocks }

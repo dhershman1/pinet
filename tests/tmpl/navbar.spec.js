@@ -35,18 +35,44 @@ test('navbar -- adds a changelog link when there is a changelog', () => {
   assert.deepEqual(links(navbar([], {}, { pkg, changelog: './CHANGELOG.md' })).map(([name]) => name), ['Home', 'Documentation', 'Changelog'])
 })
 
+const sections = html => html.split(/<(?:div|details) class="nav__section"/).slice(1).map(section => [
+  /<summary class="nav__title">(.*?)<\/summary>/.exec(section)?.[1],
+  items(section).map(({ body }) => />(.*?)<\/a>/.exec(body)[1])
+])
+
 test('navbar -- renders a nav item per function', () => {
   const result = items(navbar([{ name: 'addIndex', cat: 'Function' }, { name: 'VERSION' }], {}, { pkg }))
 
   assert.deepEqual(result, [
     {
       attrs: ' data-cat="Function" data-name="addIndex"',
-      body: '<a class="nav__link" href="documentation.html#addIndex"><span class="nav__name">addIndex</span><span class="nav__type tag">Function</span></a>'
+      body: '<a class="nav__link" href="documentation.html#addIndex">addIndex</a>'
     },
     {
       attrs: ' data-cat="" data-name="VERSION"',
-      body: '<a class="nav__link" href="documentation.html#VERSION"><span class="nav__name">VERSION</span></a>'
+      body: '<a class="nav__link" href="documentation.html#VERSION">VERSION</a>'
     }
+  ])
+})
+
+test('navbar -- groups functions by category in the order they show up', () => {
+  const nav = [{ name: 'a', cat: 'Math' }, { name: 'b' }, { name: 'c', cat: 'List' }, { name: 'd', cat: 'Math' }]
+
+  assert.deepEqual(sections(navbar(nav, {}, { pkg })), [
+    ['Math', ['a', 'd']],
+    ['List', ['c']],
+    ['Other', ['b']]
+  ])
+})
+
+test('navbar -- functions without categories only have a title when there are guides', () => {
+  const nav = [{ name: 'a' }, { name: 'b' }]
+  const guides = [{ page: 'start.html', title: 'Start <here>' }]
+
+  assert.deepEqual(sections(navbar(nav, {}, { pkg })), [[undefined, ['a', 'b']]])
+  assert.deepEqual(sections(navbar(nav, {}, { pkg, guides })), [
+    ['Guides', ['Start &lt;here&gt;']],
+    ['Functions', ['a', 'b']]
   ])
 })
 
@@ -54,10 +80,17 @@ test('navbar -- escapes names and encodes links', () => {
   const [item] = items(navbar([{ name: 'a<b>', cat: '"c"' }], {}, { pkg }))
 
   assert.equal(item.attrs, ' data-cat="&quot;c&quot;" data-name="a&lt;b&gt;"')
-  assert.match(item.body, /href="documentation\.html#a%3Cb%3E"/)
-  assert.match(item.body, /<span class="nav__name">a&lt;b&gt;<\/span>/)
+  assert.match(item.body, /href="documentation\.html#a%3Cb%3E">a&lt;b&gt;</)
 })
 
 test('navbar -- includes the search filter', () => {
-  assert.match(navbar([], {}, { pkg }), /<input class="filter" type="text" id="pinetFilter" placeholder="Search Category or Function name"><\/input>/)
+  assert.match(navbar([], {}, { pkg }), /<input class="filter" type="search" id="pinetFilter" placeholder="Search" aria-label="Search">/)
+})
+
+test('navbar -- has a hidden theme button for the script to show', () => {
+  assert.match(navbar([], {}, { pkg }), /<button class="theme-toggle" type="button" hidden="">/)
+})
+
+test('navbar -- has a place to read out how many results there are', () => {
+  assert.match(navbar([], {}, { pkg }), /<p class="nav__empty" role="status"><\/p>/)
 })

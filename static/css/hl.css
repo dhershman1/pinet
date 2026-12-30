@@ -19,7 +19,7 @@ code.hljs {
 
 .hljs-comment,
 .hljs-quote {
-  color: #5c6370;
+  color: #929aa8;
   font-style: italic;
 }
 
@@ -34,7 +34,7 @@ code.hljs {
 .hljs-selector-tag,
 .hljs-deletion,
 .hljs-subst {
-  color: #e06c75;
+  color: #e6828a;
 }
 
 .hljs-literal {

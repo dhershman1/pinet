@@ -1,6 +1,6 @@
 const { concat } = require('kyanite')
 const navbar = require('./navbar')
-const { a, compile, div, escape, footer, input, label, link, main, meta, text } = require('../engine')
+const { a, compile, div, escape, footer, link, main, meta, text } = require('../engine')
 const { highlightBlocks } = require('../_internals/_highlight')
 
 /**
@@ -16,6 +16,17 @@ function buildMeta (metaArr) {
 }
 
 /**
+ * Puts a box around tables from markdown, so a wide one can scroll without scrolling the page
+ * @param {String} html The html of a page
+ * @returns {String} The html with a box around every table
+ */
+function wrapTables (html) {
+  return html
+    .replace(/<table[\s>]/g, table => `<div class="table-scroll">${table}`)
+    .replace(/<\/table>/g, '</table></div>')
+}
+
+/**
  * Handles keeping everyone organized to build out the actual documentation html pages using the other modules
  * @param {Object} opts The options passed from jsdocs config
  */
@@ -26,16 +37,17 @@ function layout (opts) {
         ...buildMeta(opts.meta),
         compile('title', {}, [escape(opts.title || 'Documentation')]),
         link({ href: 'static/css/main.css', rel: 'stylesheet' }),
-        link({ href: 'static/css/hl.css', rel: 'stylesheet' })
+        link({ href: 'static/css/hl.css', rel: 'stylesheet' }),
+        compile('script', { src: 'static/js/theme.js' }, [])
       ]),
       compile('body', { id: 'root' }, [div({ class: 'grid' }, [
-        input({ type: 'checkbox', id: 'nav-trigger', class: 'nav-trigger' }),
-        label({ for: 'nav-trigger', class: 'navicon-button x' }, [
-          div({ class: 'navicon' }, [])
-        ]),
-        label({ for: 'nav-trigger', class: 'overlay' }, []),
+        a({ class: 'skip-link', href: '#pinet-content' }, [text('Skip to content')]),
+        compile('button', { class: 'menu-button', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'pinet-nav' }, [text('Menu')]),
+        div({ class: 'overlay' }, []),
         navbar(nav, opts, navExtras),
-        html ? main({}, [div({ class: 'wrapper' }, [highlightBlocks(html)])]) : main({}, children),
+        main({ id: 'pinet-content', tabindex: '-1' }, html
+          ? [div({ class: 'wrapper' }, [wrapTables(highlightBlocks(html))])]
+          : children),
         footer({}, [
           text('Powered by '),
           a({ href: 'https://github.com/dhershman1/pinet' }, [text('Pinet')])

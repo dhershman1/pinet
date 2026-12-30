@@ -58,7 +58,7 @@ test('details -- escapes values', () => {
 test('details -- adds a source link when generating sources', () => {
   const html = details({ genSources: true }, { name: 'add', since: 'v1.0.0' })
 
-  assert.match(html, /<dt class="details__tag">Source:<\/dt><dd class="details__data"><ul class="dummy"><li><a href="add.html" target="_blank">See Source<\/a><\/li><\/ul><\/dd>/)
+  assert.match(html, /<dt class="details__tag">Source:<\/dt><dd class="details__data"><ul class="dummy"><li><a href="add.html" target="_blank" aria-label="See Source of add, opens in a new tab">See Source<\/a><\/li><\/ul><\/dd>/)
   assert.doesNotMatch(details({}, { name: 'add' }), /See Source/)
 })
 
@@ -70,5 +70,5 @@ test('details -- source comes before custom tags', () => {
 })
 
 test('details -- source links use a safe file name', () => {
-  assert.match(details({ genSources: true }, { name: 'utils/math' }), /<a href="utils_math\.html" target="_blank">See Source<\/a>/)
+  assert.match(details({ genSources: true }, { name: 'utils/math' }), /<a href="utils_math\.html" target="_blank" aria-label="See Source of utils\/math, opens in a new tab">See Source<\/a>/)
 })

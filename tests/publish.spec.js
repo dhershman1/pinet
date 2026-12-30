@@ -51,14 +51,14 @@ test('publish -- builds every page', async () => {
   assert.equal(code, 0, stderr)
   assert.deepEqual(files.sort(), ['add.html', 'changelog.html', 'documentation.html', 'index.html', 'isNil.html', 'static'])
   assert.deepEqual((await fs.readdir(path.join(destination, 'static'), { recursive: true })).sort(), [
-    'css', 'css/hl.css', 'css/main.css', 'js', 'js/search.js'
+    'css', 'css/hl.css', 'css/main.css', 'js', 'js/search.js', 'js/theme.js'
   ])
 })
 
 test('publish -- documentation page renders every doclet', async () => {
   const html = await read(path.join(tmp, 'full'), 'documentation.html')
 
-  assert.match(html, /<title>Fixture Docs<\/title>/)
+  assert.match(html, /<title>Documentation \| Fixture Docs<\/title>/)
   assert.match(html, /<div class="wrapper" id="add">/)
   assert.match(html, /<div class="wrapper" id="isNil">/)
   assert.match(html, /<span class="tag">Math<\/span>/)
@@ -84,7 +84,18 @@ test('publish -- readme, changelog, and source pages are highlighted', async () 
 
   assert.match(await read(dir, 'index.html'), /<code class="hljs language-json">/)
   assert.match(await read(dir, 'changelog.html'), /<code class="hljs language-js"><span class="hljs-keyword">const<\/span>/)
-  assert.match(await read(dir, 'add.html'), /<h2 class="source__header">add<\/h2>.*<span class="hljs-keyword">return<\/span>/s)
+  assert.match(await read(dir, 'add.html'), /<h1 class="source__header">add<\/h1>.*<span class="hljs-keyword">return<\/span>/s)
+})
+
+test('publish -- every page has its own title and one main heading', async () => {
+  const dir = path.join(tmp, 'full')
+  const files = (await fs.readdir(dir)).filter(file => file.endsWith('.html'))
+  const pages = await Promise.all(files.map(file => read(dir, file)))
+  const titles = pages.map(html => /<title>(.*?)<\/title>/.exec(html)[1])
+
+  assert.equal(new Set(titles).size, files.length, titles.join(', '))
+  assert.ok(titles.includes('Fixture Docs'), titles.join(', '))
+  pages.forEach((html, i) => assert.equal(html.match(/<h1[ >]/g)?.length, 1, files[i]))
 })
 
 test('publish -- a missing changelog is reported and the build still finishes', async () => {
@@ -123,8 +134,8 @@ test('publish -- names that are not safe file names still get source pages', asy
 
   assert.equal(code, 0, stderr)
   assert.ok(files.includes('utils_math.html'), files.join(', '))
-  assert.match(await read(destination, 'documentation.html'), /<a href="utils_math\.html" target="_blank">See Source<\/a>/)
-  assert.match(await read(destination, 'utils_math.html'), /<h2 class="source__header">utils\/math<\/h2>/)
+  assert.match(await read(destination, 'documentation.html'), /<a href="utils_math\.html" target="_blank" aria-label=".*?">See Source<\/a>/)
+  assert.match(await read(destination, 'utils_math.html'), /<h1 class="source__header">utils\/math<\/h1>/)
 })
 
 test('publish -- a successful build is quiet unless verbose', async () => {
@@ -149,4 +160,53 @@ test('publish -- a failed verbose build logs its time but not Write Finished', a
   assert.equal(code, 1)
   assert.doesNotMatch(stdout, /Write Finished/)
   assert.match(stdout, /Time: \d+\.\d{3}ms\n/)
+})
+
+test('publish -- every guide gets its own page in the order of the file names', async () => {
+  const { code, stderr, destination } = await build('guides', { guides: path.join(fixtures, 'guides') })
+  const files = await fs.readdir(destination)
+  const nav = [...(await read(destination, 'documentation.html')).matchAll(/data-cat="Guides" data-name=".*?"><a class="nav__link" href="(.*?)">(.*?)</g)]
+
+  assert.equal(code, 0, stderr)
+  assert.ok(['getting-started.html', 'middleware.html', 'last_one.html'].every(file => files.includes(file)), files.join(', '))
+  assert.deepEqual(nav.map(([, href, title]) => [href, title]), [
+    ['getting-started.html', 'Getting started with add'],
+    ['middleware.html', 'Middleware &amp; more'],
+    ['last_one.html', 'last one']
+  ])
+})
+
+test('publish -- guides have a title, anchors, highlighted code, and links to each other', async () => {
+  const dir = path.join(tmp, 'guides')
+  const start = await read(dir, 'getting-started.html')
+  const middleware = await read(dir, 'middleware.html')
+
+  assert.match(start, /<title>Getting started with add \| Fixture Docs<\/title>/)
+  assert.match(start, /<h1 id="getting-started-with-add">Getting <em>started<\/em> with <code>add<\/code><\/h1>/)
+  assert.match(start, /<a href="middleware\.html#an-example">/)
+  assert.match(start, /<a href="https:\/\/example\.com\/02-middleware\.md">/)
+  assert.match(start, /<code class="hljs language-js"><span class="hljs-keyword">const<\/span>/)
+  assert.match(middleware, /<h1 id="middleware--more">.*<h2 id="an-example">.*<h2 id="an-example-1">/s)
+  assert.match(middleware, /<a href="getting-started\.html">/)
+})
+
+test('publish -- a missing guides folder is reported and the build still finishes', async () => {
+  const { code, stderr, destination } = await build('noguides', { guides: path.join(fixtures, 'nope') })
+
+  assert.equal(code, 0, stderr)
+  assert.match(stderr, /Guides could not be found at .*nope/)
+  assert.doesNotMatch(await read(destination, 'documentation.html'), /data-cat="Guides"/)
+})
+
+test('publish -- a guide can not replace another page', async () => {
+  const guides = path.join(tmp, 'clashing')
+
+  await fs.mkdir(guides)
+  await fs.writeFile(path.join(guides, '01-Add.md'), '# How to add')
+
+  const { code, stderr } = await build('clash', { guides })
+
+  assert.equal(code, 1)
+  assert.match(stderr, /The guide "How to add" would replace another page called Add\.html/)
+  assert.equal((await build('noclash', { guides, genSources: false })).code, 0)
 })
