@@ -4,7 +4,6 @@
   "description": "Yet another jsdocs template module",
   "main": "engine.js",
   "files": [
-  "files": [
     "engine.js",
     "publish.js",
     "tags.js",
