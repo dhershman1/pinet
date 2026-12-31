@@ -27,6 +27,21 @@ function wrapTables (html) {
 }
 
 /**
+ * Turns quotes that start with `[!NOTE]` or one of the others into an alert, the same way Github does
+ * @param {String} html The html of a page
+ * @returns {String} The html with a label and a class on every alert
+ */
+function labelAlerts (html) {
+  return html.replace(/<blockquote>\s*<p>\[!(note|tip|important|warning|caution)\][ \t]*(\n|<br\s*\/?>\n?|<\/p>)/gi, (match, name, end) => {
+    const type = name.toLowerCase()
+    const label = type[0].toUpperCase() + type.slice(1)
+
+    // The text can be in the same paragraph as the marker, or in the next one
+    return `<blockquote class="alert alert--${type}" role="note"><p class="alert__label">${label}</p>${end === '</p>' ? '' : '<p>'}`
+  })
+}
+
+/**
  * Handles keeping everyone organized to build out the actual documentation html pages using the other modules
  * @param {Object} opts The options passed from jsdocs config
  */
@@ -46,7 +61,7 @@ function layout (opts) {
         div({ class: 'overlay' }, []),
         navbar(nav, opts, navExtras),
         main({ id: 'pinet-content', tabindex: '-1' }, html
-          ? [div({ class: 'wrapper' }, [wrapTables(highlightBlocks(html))])]
+          ? [div({ class: 'wrapper' }, [labelAlerts(wrapTables(highlightBlocks(html)))])]
           : children),
         footer({}, [
           text('Powered by '),

@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.2.0
+
+### New
+
+- Quotes in markdown can be alerts like on Github, start one with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, or `[!CAUTION]`
+  - Works in guides, the README, and the changelog
+
+### Fixed
+
+- Quotes in markdown look like a quote, before they were just indented text
+
 ## v2.1.0
 
 ### New

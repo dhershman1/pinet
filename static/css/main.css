@@ -21,6 +21,11 @@
   --tag: light-dark(hsl(208, 45%, 23%), hsl(208, 85%, 86%));
   --tag-background: light-dark(hsl(208, 26%, 78%), hsl(208, 24%, 30%));
   --field: light-dark(hsl(208, 18%, 93%), hsl(0, 4%, 17%));
+  --note: light-dark(hsl(212, 75%, 32%), hsl(212, 90%, 76%));
+  --tip: light-dark(hsl(145, 70%, 21%), hsl(140, 50%, 66%));
+  --important: light-dark(hsl(265, 55%, 40%), hsl(265, 85%, 81%));
+  --warning: light-dark(hsl(35, 90%, 23%), hsl(40, 80%, 63%));
+  --caution: light-dark(hsl(0, 70%, 35%), hsl(3, 90%, 78%));
   --code: light-dark(hsl(208, 26%, 18%), hsl(30, 45%, 84%));
   --code-background: light-dark(hsl(208, 14%, 80%), hsl(0, 4%, 29%));
 
@@ -382,6 +387,57 @@ footer {
 
 th {
   text-align: left;
+}
+
+/* Quotes from markdown, an alert is a quote with a label and its own color */
+blockquote {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--muted);
+  border-radius: 3px;
+  background-color: var(--field);
+}
+
+blockquote > :first-child {
+  margin-top: 0;
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.alert {
+  border-left-color: var(--alert);
+}
+
+.alert__label {
+  margin-bottom: 0.35rem;
+  color: var(--alert);
+  font-weight: bold;
+}
+
+.alert__label + * {
+  margin-top: 0;
+}
+
+.alert--note {
+  --alert: var(--note);
+}
+
+.alert--tip {
+  --alert: var(--tip);
+}
+
+.alert--important {
+  --alert: var(--important);
+}
+
+.alert--warning {
+  --alert: var(--warning);
+}
+
+.alert--caution {
+  --alert: var(--caution);
 }
 
 /* Tables from markdown, like the ones in guides and the README */

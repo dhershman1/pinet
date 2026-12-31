@@ -143,6 +143,7 @@ Point `guides` at a folder of markdown files, and each one becomes its own page 
 - The first heading is the title of the guide
 - Guides are ordered by file name. A number in front, like `01-getting-started.md`, is left out of the page name: `getting-started.html`
 - Guides can link to each other by file name, like `[routes](02-routes.md#params)`, so the links work on Github as well
+- Quotes that start with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, or `[!CAUTION]` render just like on github, works across the other markdown files too
 - The build fails when a guide has the same page name as another page, like the source page of a function
 
 ## Custom Tags

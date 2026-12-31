@@ -77,3 +77,24 @@ test('layout -- puts a box around markdown tables so they can scroll', () => {
 
   assert.match(html, /<div class="table-scroll"><table><tr><td>1<\/td><\/tr><\/table><\/div><p>text<\/p><div class="table-scroll"><table class="a"><\/table><\/div>/)
 })
+
+test('layout -- turns quotes with a marker into alerts', () => {
+  const page = html => layout({})([], [], extras, html)
+  const alert = '<blockquote class="alert alert--note" role="note"><p class="alert__label">Note</p><p>Hello</p>'
+
+  assert.ok(page('<blockquote>\n<p>[!NOTE]\nHello</p>\n</blockquote>').includes(alert))
+  assert.ok(page('<blockquote>\n<p>[!note]<br>\nHello</p>\n</blockquote>').includes(alert))
+  assert.ok(page('<blockquote>\n<p>[!NOTE]<br>Hello</p>\n</blockquote>').includes(alert))
+  assert.ok(page('<blockquote><p>[!NOTE]</p><p>Hello</p></blockquote>').includes(alert))
+})
+
+test('layout -- leaves other quotes and code alone', () => {
+  const quotes = [
+    '<blockquote>\n<p>Hello</p>\n</blockquote>',
+    '<blockquote>\n<p>[!NOPE]\nHello</p>\n</blockquote>',
+    '<blockquote>\n<p>[!NOTE] on the same line</p>\n</blockquote>',
+    '<p>[!NOTE]\nHello</p>'
+  ]
+
+  quotes.forEach(html => assert.ok(layout({})([], [], extras, html).includes(html)))
+})
