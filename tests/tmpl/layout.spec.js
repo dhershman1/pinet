@@ -1,6 +1,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const layout = require('../../tmpl/layout')
+const { version } = require('../../package.json')
 
 const extras = { pkg: { name: 'pinet', version: '2.0.0' } }
 
@@ -106,4 +107,10 @@ test('layout -- links to the favicon by its file name', () => {
 
 test('layout -- has no favicon link without the option', () => {
   assert.doesNotMatch(layout({})([], [], extras), /rel="icon"/)
+})
+
+test('layout -- the footer shows the version of pinet', () => {
+  const html = layout({})([], [], { pkg: { name: 'other', version: '9.9.9' } })
+
+  assert.ok(html.includes(`<footer>Powered by <a href="https://github.com/dhershman1/pinet">Pinet</a> v${version}</footer>`))
 })

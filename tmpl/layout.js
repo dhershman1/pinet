@@ -4,6 +4,7 @@ const { concat } = require('kyanite')
 const navbar = require('./navbar')
 const { a, compile, div, escape, footer, link, main, meta, text } = require('../engine')
 const { highlightBlocks } = require('../_internals/_highlight')
+const { version } = require('../package.json')
 
 /**
  *
@@ -81,7 +82,8 @@ function layout (opts) {
           : children),
         footer({}, [
           text('Powered by '),
-          a({ href: 'https://github.com/dhershman1/pinet' }, [text('Pinet')])
+          a({ href: 'https://github.com/dhershman1/pinet' }, [text('Pinet')]),
+          text(` v${version}`)
         ]),
         compile('script', { src: 'static/js/search.js' }, [])
       ])])
