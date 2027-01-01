@@ -11,6 +11,7 @@ const container = require('./tmpl/container')
 const source = require('./tmpl/source')
 const log = require('./_internals/_log')
 const _sourceFile = require('./_internals/_sourceFile')
+const { buildUrls } = require('./_internals/_links')
 const { checkPages, readGuides } = require('./_internals/_guides')
 
 /* global env */
@@ -47,12 +48,15 @@ function publish (taffyData, opts) {
   return fs.mkdir(opts.destination, { recursive: true })
     // Loop through documentation data
     .then(() => {
+      // Links can point to something further down, so every name has to be known up front
+      const urls = buildUrls(data().get().filter(({ kind }) => kind !== 'package'))
+
       data().each(doclet => {
         // If not package.json then build out the child element and add it to the nav list
         if (doclet.kind !== 'package') {
           _log('Processing:', doclet.name)
           navList.push({ name: doclet.name, cat: doclet.category })
-          children.push(container(pinet, doclet))
+          children.push(container({ ...pinet, urls }, doclet))
           // If we are generating source files make sure we do that too
           if (pinet.genSources) {
             _log('Generating Source:', doclet.name)
