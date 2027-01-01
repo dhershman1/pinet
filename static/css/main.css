@@ -468,6 +468,15 @@ blockquote > :last-child {
   padding: 0.7rem;
 }
 
+/* Markdown puts descriptions in a paragraph, the cell already has the space it needs around it */
+.params__td > :first-child {
+  margin-top: 0;
+}
+
+.params__td > :last-child {
+  margin-bottom: 0;
+}
+
 .params__type {
   color: var(--accent);
 }
