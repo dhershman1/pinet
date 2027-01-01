@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.2.1
+
+### Improved
+
+- Only the common languages (JavaScript, TypeScript, JSON, bash, HTML/XML, and CSS) are loaded for highlighting up front, the rest load only if a code block uses one
+
+### Fixed
+
+- Code blocks without a language are highlighted as JavaScript, before the language was guessed and short examples were often guessed wrong
+
 ## v2.2.0
 
 ### New
