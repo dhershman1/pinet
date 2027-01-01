@@ -235,3 +235,21 @@ test('publish -- a missing favicon is reported and the build still finishes', as
   assert.match(stderr, /Favicon could not be found at .*nope\.svg/)
   assert.doesNotMatch(await read(destination, 'index.html'), /rel="icon"/)
 })
+
+test('publish -- links, throws, and properties end up in the docs', async () => {
+  const { code, stderr, destination } = await build('links', {}, {}, path.join(fixtures, 'links'))
+  const html = await read(destination, 'documentation.html')
+  const shape = '<a href="documentation.html#Shape">Shape</a>'
+
+  assert.equal(code, 0, stderr)
+  assert.ok(html.includes('see <a href="documentation.html#speak">Animal#speak</a> or <a href="documentation.html#Shape">the shape</a>'))
+  assert.ok(html.includes('<a href="https://example.com/a%20b?x=1&amp;y=2">this site</a>, nope, and <code>{@link Shape}</code> as code'))
+  assert.ok(html.includes(`<li><code>${shape}</code></li>`))
+  assert.ok(html.includes('<li><code><a href="https://example.com/docs">https://example.com/docs</a></code></li>'))
+  assert.ok(html.includes('<li><a href="https://example.com/guide">The guide</a></li>'))
+  assert.ok(html.includes('<li><code><a href="documentation.html#Animal">Animal</a> for more</code></li>'))
+  assert.ok(html.includes('<code>use <a href="documentation.html#Animal"><code>Animal</code></a> instead</code>'))
+  assert.ok(html.includes(`<p>A ${shape}</p>`))
+  assert.match(html, /Throws<\/h3>.*TypeError.*When it is not a <a.*RangeError/s)
+  assert.match(html, /Properties<\/h3>.*<code>sides<\/code>.*How many sides it has.*<code>red<\/code>/s)
+})

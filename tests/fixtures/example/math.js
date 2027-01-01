@@ -20,7 +20,7 @@ const add = (a, b = 0) => a + b
  * @since v1.1.0
  * @category Math
  * @sig Number... -> Number
- * @description Adds any amount of numbers together
+ * @description Adds any amount of numbers together, use {@link add} when there are only two
  * @see add
  * @param {...Number} nums The numbers to add
  * @return {Number} The total
@@ -34,7 +34,7 @@ const sum = (...nums) => nums.reduce((total, num) => add(total, num), 0)
  * @name plus
  * @function
  * @since v0.5.0
- * @deprecated since v1.0.0, use add instead
+ * @deprecated since v1.0.0, use {@link add} instead
  * @category Math
  * @sig Number -> Number -> Number
  * @description The old name of add
