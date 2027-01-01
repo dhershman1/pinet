@@ -98,3 +98,12 @@ test('layout -- leaves other quotes and code alone', () => {
 
   quotes.forEach(html => assert.ok(layout({})([], [], extras, html).includes(html)))
 })
+
+test('layout -- links to the favicon by its file name', () => {
+  assert.match(layout({ favicon: './assets/icon.svg' })([], [], extras), /<\/title><link href="static\/icon\.svg" rel="icon">/)
+  assert.match(layout({ favicon: 'my icon #1.png' })([], [], extras), /<link href="static\/my%20icon%20%231\.png" rel="icon">/)
+})
+
+test('layout -- has no favicon link without the option', () => {
+  assert.doesNotMatch(layout({})([], [], extras), /rel="icon"/)
+})

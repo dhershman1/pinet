@@ -1,3 +1,5 @@
+const path = require('node:path')
+
 const { concat } = require('kyanite')
 const navbar = require('./navbar')
 const { a, compile, div, escape, footer, link, main, meta, text } = require('../engine')
@@ -13,6 +15,19 @@ function buildMeta (metaArr) {
   }
 
   return metaArr.map(meta)
+}
+
+/**
+ * Builds the link to the favicon, publish copies the file into the static folder
+ * @param {String} favicon The path the user gave us for their favicon
+ * @returns {Array} The link element, or an empty array when there is no favicon
+ */
+function buildFavicon (favicon) {
+  if (!favicon) {
+    return []
+  }
+
+  return [link({ href: `static/${encodeURIComponent(path.basename(favicon))}`, rel: 'icon' })]
 }
 
 /**
@@ -51,6 +66,7 @@ function layout (opts) {
       compile('head', {}, [
         ...buildMeta(opts.meta),
         compile('title', {}, [escape(opts.title || 'Documentation')]),
+        ...buildFavicon(opts.favicon),
         link({ href: 'static/css/main.css', rel: 'stylesheet' }),
         link({ href: 'static/css/hl.css', rel: 'stylesheet' }),
         compile('script', { src: 'static/js/theme.js' }, [])
