@@ -5,6 +5,10 @@ const title = require('./title')
 const details = require('./details')
 const examples = require('./example')
 const { highlightBlocks } = require('../_internals/_highlight')
+const { resolveLinks } = require('../_internals/_links')
+
+// The sections that have a title above their table
+const titled = ['parameters', 'returns', 'properties', 'throws']
 
 /**
  * Responsible for creating containers to contain the other html modules
@@ -20,7 +24,7 @@ function optional (fn, type, data) {
   const t = type === 'params' ? 'parameters' : type
 
   if (data && data.length) {
-    return t === 'returns' || t === 'parameters'
+    return titled.includes(t)
       ? [
           h3({ class: `${type}__head section__title` }, [text(capitalize(t))]),
           fn(data)
@@ -50,19 +54,34 @@ function description (desc = '') {
 }
 
 /**
+ * Builds a section with a table below the others, it is left out completely when there is nothing to show
+ * @param {String} type The type of section, used for its title and classes
+ * @param {Array} data The rows of the table
+ * @returns {Array} The section, or an empty array when there is no data
+ */
+function extraTable (type, data) {
+  return data && data.length ? [section({ class: type }, optional(params, type, data))] : []
+}
+
+/**
  * Handles wrapping html elements within a container to keep flow consistent
  * @param {Object} opts The Options passed from our layout
+ * @param {Map} opts.urls The link for every name in the docs
  * @param {Object} doclet The current doclet we are processing
  */
 function container (opts, doclet) {
+  const link = html => resolveLinks(opts.urls ?? new Map(), html)
+
   return div({ class: 'wrapper', id: doclet.name }, [
     title(doclet),
     details(opts, doclet),
-    ...description(doclet.description),
-    div({ class: 'tables' }, [
+    ...description(doclet.description).map(link),
+    link(div({ class: 'tables' }, [
       section({ class: 'params' }, optional(params, 'params', doclet.params)),
-      section({ class: 'returns' }, optional(params, 'returns', doclet.returns))
-    ]),
+      section({ class: 'returns' }, optional(params, 'returns', doclet.returns)),
+      ...extraTable('properties', doclet.properties),
+      ...extraTable('throws', doclet.exceptions)
+    ])),
     ...optional(examples, 'examples', doclet.examples)
   ])
 }

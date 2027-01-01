@@ -61,3 +61,14 @@ test('container -- leaves out params, returns, and examples when there are none'
 test('container -- passes options on to details', () => {
   assert.match(container({ genSources: true }, doclet), /See Source/)
 })
+
+test('container -- properties and throws get a table of their own after the others', () => {
+  const html = container({}, {
+    ...doclet,
+    properties: [{ name: 'sides', type: { names: ['Number'] }, description: 'How many' }],
+    exceptions: [{ type: { names: ['TypeError'] }, description: 'When bad' }, { description: 'No type' }]
+  })
+
+  assert.match(html, /<\/section><section class="properties"><h3 class="properties__head section__title">Properties<\/h3>.*<code>sides<\/code>.*How many.*<\/section><section class="throws"><h3 class="throws__head section__title">Throws<\/h3>.*TypeError.*When bad.*No type/s)
+  assert.doesNotMatch(container({}, { ...doclet, properties: [], exceptions: [] }), /properties|throws/)
+})
