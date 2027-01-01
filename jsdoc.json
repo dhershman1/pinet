@@ -4,8 +4,8 @@
   },
   "source": {
     "include": [
-      "node_modules/kyanite/src",
-      "node_modules/kyanite/package.json",
+      "tests/fixtures/example",
+      "package.json",
       "./README.md"
     ]
   },
@@ -26,12 +26,12 @@
     "idInHeadings": true
   },
   "pinet": {
-    "title": "Testing -- Documentation",
+    "title": "Pinet -- Example",
     "genSources": true,
     "links": [
       {
         "name": "Github",
-        "link": "https://github.com/dhershman1/kyanite"
+        "link": "https://github.com/dhershman1/pinet"
       }
     ],
     "guides": "./tests/fixtures/guides",
@@ -48,11 +48,11 @@
       },
       {
         "name": "description",
-        "content": "Documentation for the Kyanite library"
+        "content": "Example documentation built with Pinet"
       },
       {
         "name": "og:description",
-        "content": "Documentation for the Kyanite library"
+        "content": "Example documentation built with Pinet"
       },
       {
         "name": "og:type",
