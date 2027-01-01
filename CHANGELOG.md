@@ -10,6 +10,10 @@
 
 - Code blocks without a language are highlighted as JavaScript, before the language was guessed and short examples were often guessed wrong
 
+### Chore
+
+- Add Node 26 to our CI runs
+
 ## v2.2.0
 
 ### New
