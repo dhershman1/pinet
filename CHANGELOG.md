@@ -6,9 +6,15 @@
 
 - Added a `favicon` option, give it the path to an icon and every page shows it in the browser tab
   - Nothing changes when the option is not used
+- The footer shows which version of Pinet built the docs
+
+### Fixed
+
+- Rows in the parameter and return tables are not too tall anymore when the markdown plugin of jsdoc is used
 
 ### Chore
 
+- New screenshots in the README, one for light mode and one for dark mode
 - Bump [kyanite](https://github.com/dhershman1/kyanite) to v5.0.0
 - The example docs are built from our own sample files instead of the source of kyanite
 
