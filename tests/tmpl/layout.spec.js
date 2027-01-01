@@ -1,6 +1,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const layout = require('../../tmpl/layout')
+const { version } = require('../../package.json')
 
 const extras = { pkg: { name: 'pinet', version: '2.0.0' } }
 
@@ -97,4 +98,29 @@ test('layout -- leaves other quotes and code alone', () => {
   ]
 
   quotes.forEach(html => assert.ok(layout({})([], [], extras, html).includes(html)))
+})
+
+test('layout -- links to the favicon by its file name', () => {
+  assert.match(layout({ favicon: './assets/icon.svg' })([], [], extras), /<\/title><link href="static\/icon\.svg" rel="icon">/)
+  assert.match(layout({ favicon: 'my icon #1.png' })([], [], extras), /<link href="static\/my%20icon%20%231\.png" rel="icon">/)
+})
+
+test('layout -- has no favicon link without the option', () => {
+  assert.doesNotMatch(layout({})([], [], extras), /rel="icon"/)
+})
+
+test('layout -- the footer shows the version of pinet', () => {
+  const html = layout({})([], [], { pkg: { name: 'other', version: '9.9.9' } })
+
+  assert.ok(html.includes(`<footer>Powered by <a href="https://github.com/dhershman1/pinet">Pinet</a> v${version}</footer>`))
+})
+
+test('layout -- uses utf-8 unless the meta option has its own charset', () => {
+  const head = meta => layout({ meta })([], [], extras).split('<title>')[0]
+  const viewport = { name: 'viewport', content: 'width=device-width' }
+
+  assert.match(head(undefined), /<head><meta charset="UTF-8">$/)
+  assert.match(head([viewport]), /<head><meta charset="UTF-8"><meta name="viewport"/)
+  assert.doesNotMatch(head([viewport, { charset: 'latin1' }]), /UTF-8/)
+  assert.doesNotMatch(head([{ 'http-equiv': 'Content-Type', content: 'text/html; charset=latin1' }]), /UTF-8/)
 })

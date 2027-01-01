@@ -355,8 +355,22 @@ footer {
 
 /* A table that is too wide scrolls by itself, instead of the whole page */
 .params,
-.returns {
+.returns,
+.properties,
+.throws {
   overflow-x: auto;
+}
+
+/* These go below the other tables, and use the full width */
+.properties,
+.throws {
+  grid-column: 1 / -1;
+}
+
+/* Only needed when there is a table above it */
+:not(:empty) ~ .properties,
+:not(:empty) ~ .throws {
+  margin-top: 1rem;
 }
 
 .returns {
@@ -373,7 +387,7 @@ footer {
   width: 100%;
 }
 
-.params__head, .returns__head {
+.params__head, .returns__head, .properties__head, .throws__head {
   margin-top: 0;
 }
 
@@ -468,8 +482,29 @@ blockquote > :last-child {
   padding: 0.7rem;
 }
 
+/* Markdown puts descriptions in a paragraph, the cell already has the space it needs around it */
+.params__td > :first-child {
+  margin-top: 0;
+}
+
+.params__td > :last-child {
+  margin-bottom: 0;
+}
+
 .params__type {
   color: var(--accent);
+}
+
+/* These tables have no names, so the type gets the same box a name has in the other ones */
+.returns .params__type,
+.throws .params__type {
+  font-family: monospace;
+  color: var(--code);
+  background: var(--code-background);
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .params__td--optional {

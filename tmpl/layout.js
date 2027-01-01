@@ -1,18 +1,34 @@
-const { concat } = require('kyanite')
+const path = require('node:path')
+
+const { concat, map } = require('kyanite')
 const navbar = require('./navbar')
 const { a, compile, div, escape, footer, link, main, meta, text } = require('../engine')
 const { highlightBlocks } = require('../_internals/_highlight')
+const { version } = require('../package.json')
 
 /**
  *
  * @param {Array} metaArr An array of Objects that will build out meta links in our layout
  */
 function buildMeta (metaArr) {
-  if (!metaArr) {
+  const hasCharset = metaArr.some(attr => Object.entries(attr).some(([key, val]) =>
+    key.toLowerCase() === 'charset' || (key.toLowerCase() === 'http-equiv' && /^content-type$/i.test(val))))
+
+  // Without a charset browsers have to guess, and symbols like the arrow in our titles can turn into garbage
+  return map(meta, hasCharset ? metaArr : [{ charset: 'UTF-8' }, ...metaArr])
+}
+
+/**
+ * Builds the link to the favicon, publish copies the file into the static folder
+ * @param {String} favicon The path the user gave us for their favicon
+ * @returns {Array} The link element, or an empty array when there is no favicon
+ */
+function buildFavicon (favicon) {
+  if (!favicon) {
     return []
   }
 
-  return metaArr.map(meta)
+  return [link({ href: `static/${encodeURIComponent(path.basename(favicon))}`, rel: 'icon' })]
 }
 
 /**
@@ -49,8 +65,9 @@ function layout (opts) {
   return function (children = [], nav = [], navExtras = {}, html = '') {
     return concat(compile('html', { lang: opts.lang || 'en' }, [
       compile('head', {}, [
-        ...buildMeta(opts.meta),
+        ...buildMeta(opts.meta ?? []),
         compile('title', {}, [escape(opts.title || 'Documentation')]),
+        ...buildFavicon(opts.favicon),
         link({ href: 'static/css/main.css', rel: 'stylesheet' }),
         link({ href: 'static/css/hl.css', rel: 'stylesheet' }),
         compile('script', { src: 'static/js/theme.js' }, [])
@@ -65,7 +82,8 @@ function layout (opts) {
           : children),
         footer({}, [
           text('Powered by '),
-          a({ href: 'https://github.com/dhershman1/pinet' }, [text('Pinet')])
+          a({ href: 'https://github.com/dhershman1/pinet' }, [text('Pinet')]),
+          text(` v${version}`)
         ]),
         compile('script', { src: 'static/js/search.js' }, [])
       ])])

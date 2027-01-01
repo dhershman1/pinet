@@ -17,7 +17,10 @@
 
 Yet another documentation template for [jsdoc](https://jsdoc.app/), built on a small functional html engine you can use too
 
-![pinet](https://user-images.githubusercontent.com/8997380/63355490-336ce100-c334-11e9-88ce-b6a4643ed18a.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhershman1/pinet/master/assets/screenshot-dark.png">
+  <img alt="The documentation of groupBy from Kyanite, with a searchable nav, its parameters, and a highlighted example" src="https://raw.githubusercontent.com/dhershman1/pinet/master/assets/screenshot-light.png">
+</picture>
 
 - Clean single page documentation with a searchable nav, filterable by name or category
 - Optional source code pages for every function
@@ -79,6 +82,8 @@ The `plugins/markdown` plugin is optional, with it your descriptions can use mar
 
 If the build fails jsdoc exits with a failure code, so a broken docs build will fail your scripts and CI.
 
+Names in `{@link name}` and `@see name` link to their entry in the docs, urls work too.
+
 ## Options
 
 All of these go in the `pinet` section of your jsdoc config, and all of them are optional
@@ -89,10 +94,11 @@ All of these go in the `pinet` section of your jsdoc config, and all of them are
 | `genSources` | `Boolean` | Generate a source code page for each function and link to it |
 | `changelog` | `String` | Path to a markdown changelog, it gets its own page and a link in the nav |
 | `guides` | `String` | Path to a folder of markdown guides, see [Guides](#guides) |
+| `favicon` | `String` | Path to an icon for the browser tab, like an `.svg`, `.png`, or `.ico` file. It's copied into the `static` folder of your docs |
 | `links` | `Array` | Extra links for the nav, each one is an object with a `name` and a `link` |
 | `lang` | `String` | The `lang` attribute of the `html` tag, defaults to `en` |
 | `customTags` | `Array` | Names of custom tags to show in each functions details list, see [Custom Tags](#custom-tags) |
-| `meta` | `Array` | Meta tags to add to each page, each object is turned into a `meta` element with its properties as attributes |
+| `meta` | `Array` | Meta tags to add to each page, each object is turned into a `meta` element with its properties as attributes. UTF-8 is used when you don't set a `charset` |
 
 Pinet also follows jsdoc's own `verbose` option (`opts.verbose`), which logs each step of the build. Handy for finding where a build goes wrong.
 
@@ -104,6 +110,7 @@ A full example:
     "title": "Kyanite -- Documentation",
     "genSources": true,
     "changelog": "./CHANGELOG.md",
+    "favicon": "./assets/favicon.svg",
     "lang": "en",
     "links": [
       {

@@ -140,7 +140,7 @@ function toggleMenu (isOpen) {
 
 // Things that scroll need to be reachable, or they can not be scrolled with the keyboard
 function markScrollable () {
-  document.querySelectorAll('pre code, .params, .returns, .table-scroll').forEach(el => {
+  document.querySelectorAll('pre code, .params, .returns, .properties, .throws, .table-scroll').forEach(el => {
     if (el.scrollWidth > el.clientWidth) {
       el.tabIndex = 0
       el.setAttribute('role', 'group')

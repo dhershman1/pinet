@@ -11,6 +11,7 @@ const container = require('./tmpl/container')
 const source = require('./tmpl/source')
 const log = require('./_internals/_log')
 const _sourceFile = require('./_internals/_sourceFile')
+const { buildUrls } = require('./_internals/_links')
 const { checkPages, readGuides } = require('./_internals/_guides')
 
 /* global env */
@@ -47,12 +48,15 @@ function publish (taffyData, opts) {
   return fs.mkdir(opts.destination, { recursive: true })
     // Loop through documentation data
     .then(() => {
+      // Links can point to something further down, so every name has to be known up front
+      const urls = buildUrls(data().get().filter(({ kind }) => kind !== 'package'))
+
       data().each(doclet => {
         // If not package.json then build out the child element and add it to the nav list
         if (doclet.kind !== 'package') {
           _log('Processing:', doclet.name)
           navList.push({ name: doclet.name, cat: doclet.category })
-          children.push(container(pinet, doclet))
+          children.push(container({ ...pinet, urls }, doclet))
           // If we are generating source files make sure we do that too
           if (pinet.genSources) {
             _log('Generating Source:', doclet.name)
@@ -64,6 +68,26 @@ function publish (taffyData, opts) {
           pkg = doclet
         }
       })
+    })
+    // Copy over the favicon before any page is rendered, since every page links to it
+    // If the file can't be found let the user know and continue without it
+    .then(() => {
+      if (pinet.favicon) {
+        _log('Copying Favicon...')
+        return fs.mkdir(dest('static'), { recursive: true })
+          .then(() => fs.copyFile(pinet.favicon, dest(path.join('static', path.basename(pinet.favicon)))))
+          .catch(err => {
+            if (err.code === 'ENOENT') {
+              console.error(`Favicon could not be found at ${pinet.favicon}. Continuing without...`)
+              pinet.favicon = undefined
+              return
+            }
+
+            throw err
+          })
+      }
+
+      _log('No Favicon Found Skipping...')
     })
     // If the user has a folder of guides then read those first, since every page has them in its nav
     // If the folder can't be found let the user know and continue without it

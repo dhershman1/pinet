@@ -1,6 +1,6 @@
 {
   "name": "pinet",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "Yet another jsdocs template module",
   "main": "engine.js",
   "files": [
@@ -39,16 +39,16 @@
   },
   "homepage": "https://github.com/dhershman1/pinet#readme",
   "dependencies": {
-    "highlight.js": "11.12.0",
-    "kyanite": "3.2.0",
-    "marked": "18.2.1"
+    "highlight.js": "11.13.0",
+    "kyanite": "5.0.0",
+    "marked": "18.4.5"
   },
   "peerDependencies": {
     "jsdoc": "^4.0.0"
   },
   "devDependencies": {
-    "eslint": "10.15.0",
+    "eslint": "10.17.0",
     "jsdoc": "4.0.5",
-    "neostandard": "0.14.1"
+    "neostandard": "0.14.2"
   }
 }

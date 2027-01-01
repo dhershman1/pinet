@@ -210,3 +210,46 @@ test('publish -- a guide can not replace another page', async () => {
   assert.match(stderr, /The guide "How to add" would replace another page called Add\.html/)
   assert.equal((await build('noclash', { guides, genSources: false })).code, 0)
 })
+
+test('publish -- the favicon is copied and every page links to it', async () => {
+  const favicon = path.join(fixtures, 'favicon.svg')
+  const { code, stderr, destination } = await build('favicon', {
+    favicon,
+    changelog: path.join(fixtures, 'CHANGELOG.md'),
+    guides: path.join(fixtures, 'guides')
+  })
+  const files = (await fs.readdir(destination)).filter(file => file.endsWith('.html'))
+  const pages = await Promise.all(files.map(file => read(destination, file)))
+
+  assert.equal(code, 0, stderr)
+  assert.equal(await read(destination, 'static/favicon.svg'), await fs.readFile(favicon, 'utf8'))
+  assert.ok((await fs.readdir(path.join(destination, 'static'))).includes('css'))
+  assert.equal(files.length, 8)
+  pages.forEach((html, i) => assert.match(html, /<link href="static\/favicon\.svg" rel="icon">/, files[i]))
+})
+
+test('publish -- a missing favicon is reported and the build still finishes', async () => {
+  const { code, stderr, destination } = await build('nofavicon', { favicon: path.join(fixtures, 'nope.svg') })
+
+  assert.equal(code, 0, stderr)
+  assert.match(stderr, /Favicon could not be found at .*nope\.svg/)
+  assert.doesNotMatch(await read(destination, 'index.html'), /rel="icon"/)
+})
+
+test('publish -- links, throws, and properties end up in the docs', async () => {
+  const { code, stderr, destination } = await build('links', {}, {}, path.join(fixtures, 'links'))
+  const html = await read(destination, 'documentation.html')
+  const shape = '<a href="documentation.html#Shape">Shape</a>'
+
+  assert.equal(code, 0, stderr)
+  assert.ok(html.includes('see <a href="documentation.html#speak">Animal#speak</a> or <a href="documentation.html#Shape">the shape</a>'))
+  assert.ok(html.includes('<a href="https://example.com/a%20b?x=1&amp;y=2">this site</a>, nope, and <code>{@link Shape}</code> as code'))
+  assert.ok(html.includes(`<li><code>${shape}</code></li>`))
+  assert.ok(html.includes('<li><code><a href="https://example.com/docs">https://example.com/docs</a></code></li>'))
+  assert.ok(html.includes('<li><a href="https://example.com/guide">The guide</a></li>'))
+  assert.ok(html.includes('<li><code><a href="documentation.html#Animal">Animal</a> for more</code></li>'))
+  assert.ok(html.includes('<code>use <a href="documentation.html#Animal"><code>Animal</code></a> instead</code>'))
+  assert.ok(html.includes(`<p>A ${shape}</p>`))
+  assert.match(html, /Throws<\/h3>.*TypeError.*When it is not a <a.*RangeError/s)
+  assert.match(html, /Properties<\/h3>.*<code>sides<\/code>.*How many sides it has.*<code>red<\/code>/s)
+})
