@@ -28,6 +28,7 @@
   "pinet": {
     "title": "Pinet -- Example",
     "genSources": true,
+    "favicon": "./tests/fixtures/favicon.svg",
     "links": [
       {
         "name": "Github",
