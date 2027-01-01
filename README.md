@@ -75,7 +75,7 @@ Then point the jsdoc cli at it, usually as a script in your `package.json`:
 
 Including your `package.json` and `README.md` in `source.include` is highly recommended. Pinet uses the package name and version in the nav, and the README becomes your home page. Without a `package.json` the nav shows `Unknown v0.0.0`.
 
-The `plugins/markdown` plugin is optional, with it your descriptions can use markdown. Lists, code blocks, and so on all render properly, and code blocks are highlighted.
+The `plugins/markdown` plugin is optional, with it your descriptions can use markdown. Lists, code blocks, and so on all render properly, and code blocks are highlighted. Code blocks without a language are highlighted as JavaScript, so give other ones a language like `sh` or `json`.
 
 If the build fails jsdoc exits with a failure code, so a broken docs build will fail your scripts and CI.
 
