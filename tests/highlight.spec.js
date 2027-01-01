@@ -1,5 +1,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
+const path = require('node:path')
+const { execFileSync } = require('node:child_process')
 const { highlight, highlightBlocks } = require('../_internals/_highlight')
 
 test('highlight -- highlights a known language', () => {
@@ -10,8 +12,37 @@ test('highlight -- escapes but does not highlight unknown languages', () => {
   assert.equal(highlight('npm i <pkg> && echo "hi"', 'cli'), 'npm i &lt;pkg&gt; &amp;&amp; echo &quot;hi&quot;')
 })
 
-test('highlight -- guesses the language when none is given', () => {
-  assert.match(highlight('function add (a, b) {\n  return a + b\n}'), /<span class="hljs-keyword">function<\/span>/)
+test('highlight -- treats code without a language as javascript', () => {
+  const code = 'import { add } from "kyanite"\nadd(1, 2) // => 3'
+
+  assert.equal(highlight(code), highlight(code, 'javascript'))
+  assert.match(highlight(code), /<span class="hljs-keyword">import<\/span>/)
+})
+
+test('highlight -- supports the aliases of the common languages', () => {
+  assert.match(highlight('const a = 1', 'js'), /hljs-keyword/)
+  assert.match(highlight('const a: string = "b"', 'ts'), /hljs-built_in/)
+  assert.match(highlight('echo "hi"', 'sh'), /hljs-built_in/)
+  assert.match(highlight('<p>hi</p>', 'html'), /hljs-tag/)
+})
+
+test('highlight -- still highlights less common languages', () => {
+  assert.match(highlight('def add(a, b):\n  return a + b', 'python'), /<span class="hljs-keyword">def<\/span>/)
+})
+
+test('highlight -- only loads every language when a less common one is used', () => {
+  const script = `
+    const { highlight } = require('./_internals/_highlight')
+    const isLoaded = () => require.resolve('highlight.js') in require.cache
+    highlight('const a = 1')
+    highlight('echo hi', 'sh')
+    const before = isLoaded()
+    highlight('a = 1', 'python')
+    console.log(JSON.stringify([before, isLoaded()]))
+  `
+  const output = execFileSync(process.execPath, ['-e', script], { cwd: path.join(__dirname, '..'), encoding: 'utf8' })
+
+  assert.deepEqual(JSON.parse(output), [false, true])
 })
 
 test('highlightBlocks -- highlights marked style blocks', () => {
