@@ -114,3 +114,13 @@ test('layout -- the footer shows the version of pinet', () => {
 
   assert.ok(html.includes(`<footer>Powered by <a href="https://github.com/dhershman1/pinet">Pinet</a> v${version}</footer>`))
 })
+
+test('layout -- uses utf-8 unless the meta option has its own charset', () => {
+  const head = meta => layout({ meta })([], [], extras).split('<title>')[0]
+  const viewport = { name: 'viewport', content: 'width=device-width' }
+
+  assert.match(head(undefined), /<head><meta charset="UTF-8">$/)
+  assert.match(head([viewport]), /<head><meta charset="UTF-8"><meta name="viewport"/)
+  assert.doesNotMatch(head([viewport, { charset: 'latin1' }]), /UTF-8/)
+  assert.doesNotMatch(head([{ 'http-equiv': 'Content-Type', content: 'text/html; charset=latin1' }]), /UTF-8/)
+})
