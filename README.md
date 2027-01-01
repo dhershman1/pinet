@@ -17,7 +17,10 @@
 
 Yet another documentation template for [jsdoc](https://jsdoc.app/), built on a small functional html engine you can use too
 
-![pinet](https://user-images.githubusercontent.com/8997380/63355490-336ce100-c334-11e9-88ce-b6a4643ed18a.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhershman1/pinet/master/assets/screenshot-dark.png">
+  <img alt="The documentation of groupBy from Kyanite, with a searchable nav, its parameters, and a highlighted example" src="https://raw.githubusercontent.com/dhershman1/pinet/master/assets/screenshot-light.png">
+</picture>
 
 - Clean single page documentation with a searchable nav, filterable by name or category
 - Optional source code pages for every function
