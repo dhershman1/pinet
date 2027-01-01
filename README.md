@@ -89,6 +89,7 @@ All of these go in the `pinet` section of your jsdoc config, and all of them are
 | `genSources` | `Boolean` | Generate a source code page for each function and link to it |
 | `changelog` | `String` | Path to a markdown changelog, it gets its own page and a link in the nav |
 | `guides` | `String` | Path to a folder of markdown guides, see [Guides](#guides) |
+| `favicon` | `String` | Path to an icon for the browser tab, like an `.svg`, `.png`, or `.ico` file. It's copied into the `static` folder of your docs |
 | `links` | `Array` | Extra links for the nav, each one is an object with a `name` and a `link` |
 | `lang` | `String` | The `lang` attribute of the `html` tag, defaults to `en` |
 | `customTags` | `Array` | Names of custom tags to show in each functions details list, see [Custom Tags](#custom-tags) |
@@ -104,6 +105,7 @@ A full example:
     "title": "Kyanite -- Documentation",
     "genSources": true,
     "changelog": "./CHANGELOG.md",
+    "favicon": "./assets/favicon.svg",
     "lang": "en",
     "links": [
       {
