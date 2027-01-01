@@ -7,15 +7,24 @@
 - Added a `favicon` option, give it the path to an icon and every page shows it in the browser tab
   - Nothing changes when the option is not used
 - The footer shows which version of Pinet built the docs
+- `{@link name}`, `{@linkcode name}`, and `{@linkplain name}` are real links now, they used to show up as raw text
+  - Works in descriptions, tables, `@see`, and `@deprecated`
+  - A `@see` with only a name or a url is a link as well
+- `@throws` has its own table
+- `@property` has its own table, so a `@typedef` shows what is in it
+- Types in the returns and throws tables are highlighted, the same way names are in the parameters table
 
 ### Fixed
 
 - Rows in the parameter and return tables are not too tall anymore when the markdown plugin of jsdoc is used
+- Pages use UTF-8 when the `meta` option has no `charset`, before symbols like `→` could turn into garbage
+- A `@see` with a markdown link shows the link instead of its html
 
 ### Chore
 
 - New screenshots in the README, one for light mode and one for dark mode
 - Bump [kyanite](https://github.com/dhershman1/kyanite) to v5.0.0
+- Bump marked to v18.4.5, highlight.js to v11.13.0, and the dev dependencies
 - The example docs are built from our own sample files instead of the source of kyanite
 
 ## v2.2.1
