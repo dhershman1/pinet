@@ -2,6 +2,11 @@
 
 ## v2.3.0
 
+### New
+
+- Added a `favicon` option, give it the path to an icon and every page shows it in the browser tab
+  - Nothing changes when the option is not used
+
 ### Chore
 
 - Bump [kyanite](https://github.com/dhershman1/kyanite) to v5.0.0
