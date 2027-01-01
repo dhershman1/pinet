@@ -65,6 +65,26 @@ function publish (taffyData, opts) {
         }
       })
     })
+    // Copy over the favicon before any page is rendered, since every page links to it
+    // If the file can't be found let the user know and continue without it
+    .then(() => {
+      if (pinet.favicon) {
+        _log('Copying Favicon...')
+        return fs.mkdir(dest('static'), { recursive: true })
+          .then(() => fs.copyFile(pinet.favicon, dest(path.join('static', path.basename(pinet.favicon)))))
+          .catch(err => {
+            if (err.code === 'ENOENT') {
+              console.error(`Favicon could not be found at ${pinet.favicon}. Continuing without...`)
+              pinet.favicon = undefined
+              return
+            }
+
+            throw err
+          })
+      }
+
+      _log('No Favicon Found Skipping...')
+    })
     // If the user has a folder of guides then read those first, since every page has them in its nav
     // If the folder can't be found let the user know and continue without it
     .then(() => {

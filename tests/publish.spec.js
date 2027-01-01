@@ -210,3 +210,28 @@ test('publish -- a guide can not replace another page', async () => {
   assert.match(stderr, /The guide "How to add" would replace another page called Add\.html/)
   assert.equal((await build('noclash', { guides, genSources: false })).code, 0)
 })
+
+test('publish -- the favicon is copied and every page links to it', async () => {
+  const favicon = path.join(fixtures, 'favicon.svg')
+  const { code, stderr, destination } = await build('favicon', {
+    favicon,
+    changelog: path.join(fixtures, 'CHANGELOG.md'),
+    guides: path.join(fixtures, 'guides')
+  })
+  const files = (await fs.readdir(destination)).filter(file => file.endsWith('.html'))
+  const pages = await Promise.all(files.map(file => read(destination, file)))
+
+  assert.equal(code, 0, stderr)
+  assert.equal(await read(destination, 'static/favicon.svg'), await fs.readFile(favicon, 'utf8'))
+  assert.ok((await fs.readdir(path.join(destination, 'static'))).includes('css'))
+  assert.equal(files.length, 8)
+  pages.forEach((html, i) => assert.match(html, /<link href="static\/favicon\.svg" rel="icon">/, files[i]))
+})
+
+test('publish -- a missing favicon is reported and the build still finishes', async () => {
+  const { code, stderr, destination } = await build('nofavicon', { favicon: path.join(fixtures, 'nope.svg') })
+
+  assert.equal(code, 0, stderr)
+  assert.match(stderr, /Favicon could not be found at .*nope\.svg/)
+  assert.doesNotMatch(await read(destination, 'index.html'), /rel="icon"/)
+})
