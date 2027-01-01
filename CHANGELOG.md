@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.3.0
+
+### Chore
+
+- Bump [kyanite](https://github.com/dhershman1/kyanite) to v5.0.0
+- The example docs are built from our own sample files instead of the source of kyanite
+
 ## v2.2.1
 
 ### Improved
