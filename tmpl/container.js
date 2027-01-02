@@ -2,7 +2,7 @@ const { capitalize } = require('kyanite')
 const { div, h3, p, section, text } = require('../engine')
 const params = require('./params')
 const title = require('./title')
-const details = require('./details')
+const { deprecation, details, meta, signature } = require('./details')
 const examples = require('./example')
 const { highlightBlocks } = require('../_internals/_highlight')
 const { resolveLinks } = require('../_internals/_links')
@@ -73,16 +73,18 @@ function container (opts, doclet) {
   const link = html => resolveLinks(opts.urls ?? new Map(), html)
 
   return div({ class: 'wrapper', id: doclet.name }, [
-    title(doclet),
-    details(opts, doclet),
+    div({ class: 'wrapper__head' }, [title(doclet), ...meta(opts, doclet)]),
+    ...signature(opts, doclet),
     ...description(doclet.description).map(link),
+    ...deprecation(opts, doclet),
+    ...details(opts, doclet),
     link(div({ class: 'tables' }, [
       section({ class: 'params' }, optional(params, 'params', doclet.params)),
       section({ class: 'returns' }, optional(params, 'returns', doclet.returns)),
       ...extraTable('properties', doclet.properties),
       ...extraTable('throws', doclet.exceptions)
     ])),
-    ...optional(examples, 'examples', doclet.examples)
+    ...optional(examples, 'examples', doclet.examples).map(link)
   ])
 }
 

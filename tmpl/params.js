@@ -70,20 +70,21 @@ function activeColumns (paramsList) {
 /**
  * Responsible for controlling the flow of how our params render
  * Every row gets one cell per header so the columns always line up
+ * Small screens stack the cells, browsers can forget it's a table then so the roles are there to keep it one
  * @param {Array} paramsList The array of parameters we need to render
  * @returns {String} The html table
  */
 function params (paramsList = []) {
   const cols = activeColumns(paramsList)
 
-  return table({ class: 'params__table' }, [
-    thead({ class: 'params__thead' }, [
-      tr({ class: 'params__tr' }, map(({ key, label }) =>
-        th({ class: `params__th params__th--${key}`, scope: 'col' }, [label]), cols))
+  return table({ class: 'params__table', role: 'table' }, [
+    thead({ class: 'params__thead', role: 'rowgroup' }, [
+      tr({ class: 'params__tr', role: 'row' }, map(({ key, label }) =>
+        th({ class: `params__th params__th--${key}`, scope: 'col', role: 'columnheader' }, [label]), cols))
     ]),
-    tbody({ class: 'params__tbody' }, map(p =>
-      tr({ class: 'params__tr' }, map(({ key, cell }) =>
-        td({ class: `params__td params__td--${key}` }, [cell(p)]), cols)), paramsList))
+    tbody({ class: 'params__tbody', role: 'rowgroup' }, map(p =>
+      tr({ class: 'params__tr', role: 'row' }, map(({ key, cell }) =>
+        td({ class: `params__td params__td--${key}`, role: 'cell' }, [cell(p)]), cols)), paramsList))
   ])
 }
 

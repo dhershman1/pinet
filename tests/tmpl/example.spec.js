@@ -23,3 +23,16 @@ test('examples -- escapes html in examples', () => {
 test('examples -- no examples renders an empty block', () => {
   assert.equal(examples(), '<pre><code class="hljs javascript"></code></pre>')
 })
+
+test('examples -- an example with a caption gets its own block', () => {
+  const html = examples(['a()', 'b()', '<caption>With <b>c</b></caption>\nc()', 'd()', '<caption>Last</caption> e()'])
+  const blocks = html.split(/(?=<figure|<pre>)/).map(str => str.replace(/<(?!\/?(figure|figcaption|b)\b)[^>]*>/g, '').replace(/ class="[^"]*"/g, ''))
+
+  assert.deepEqual(blocks, [
+    'a()\nb()',
+    '<figure><figcaption>With <b>c</b></figcaption>',
+    'c()\nd()</figure>',
+    '<figure><figcaption>Last</figcaption>',
+    'e()</figure>'
+  ])
+})

@@ -1,8 +1,9 @@
 const { h2, span, escape, text } = require('../engine')
-const { map, pathOr, propOr } = require('kyanite')
+const { includes, map, pathOr, propOr, reject } = require('kyanite')
 
 /**
  * Builds out our function title for each card
+ * Params like `opts.name` are left out, those are a part of `opts` and not something to pass in
  * @param {Object} param0 The doclet parameters
  * @param {String} param0.name The function name
  * @param {String} param0.kind Is the function really a function or something else
@@ -15,7 +16,7 @@ function title ({ name, kind, params = [], returns = [] }) {
     ? [
         span({ class: 'title__params' }, [
           text('('),
-          escape(map(propOr('', 'name'), params).join(', ')),
+          escape(reject(includes('.'), map(propOr('', 'name'), params)).join(', ')),
           text(')')
         ]),
         text(' → '),

@@ -62,8 +62,8 @@ test('publish -- documentation page renders every doclet', async () => {
   assert.match(html, /<div class="wrapper" id="add">/)
   assert.match(html, /<div class="wrapper" id="isNil">/)
   assert.match(html, /<span class="tag">Math<\/span>/)
-  assert.match(html, /<code>Number -&gt; Number -&gt; Number<\/code>/)
-  assert.match(html, /<td class="params__td params__td--defaultvalue"><code>0<\/code><\/td>/)
+  assert.match(html, /<code class="signature__line">Number <span class="signature__arrow">-&gt;<\/span> Number/)
+  assert.match(html, /<td class="params__td params__td--defaultvalue" role="cell"><code>0<\/code><\/td>/)
   assert.match(html, /href="changelog.html"/)
   // The fixtures mention `undefined` in their text and code, so only look for it as a stray value
   assert.doesNotMatch(html, /(?<!<code)>\s*undefined\s*</)
@@ -112,7 +112,7 @@ test('publish -- skips source pages when genSources is off', async () => {
 
   assert.equal(code, 0, stderr)
   assert.deepEqual((await fs.readdir(destination)).sort(), ['documentation.html', 'index.html', 'static'])
-  assert.doesNotMatch(await read(destination, 'documentation.html'), /See Source/)
+  assert.doesNotMatch(await read(destination, 'documentation.html'), /meta__source/)
 })
 
 test('publish -- a failed build exits with a failure code', async () => {
@@ -134,7 +134,7 @@ test('publish -- names that are not safe file names still get source pages', asy
 
   assert.equal(code, 0, stderr)
   assert.ok(files.includes('utils_math.html'), files.join(', '))
-  assert.match(await read(destination, 'documentation.html'), /<a href="utils_math\.html" target="_blank" aria-label=".*?">See Source<\/a>/)
+  assert.match(await read(destination, 'documentation.html'), /<a class="meta__source" href="utils_math\.html" target="_blank" aria-label=".*?">Source<\/a>/)
   assert.match(await read(destination, 'utils_math.html'), /<h1 class="source__header">utils\/math<\/h1>/)
 })
 
@@ -248,7 +248,9 @@ test('publish -- links, throws, and properties end up in the docs', async () => 
   assert.ok(html.includes('<li><code><a href="https://example.com/docs">https://example.com/docs</a></code></li>'))
   assert.ok(html.includes('<li><a href="https://example.com/guide">The guide</a></li>'))
   assert.ok(html.includes('<li><code><a href="documentation.html#Animal">Animal</a> for more</code></li>'))
-  assert.ok(html.includes('<code>use <a href="documentation.html#Animal"><code>Animal</code></a> instead</code>'))
+  assert.ok(html.includes('<p class="alert__label">Deprecated</p><p>use <a href="documentation.html#Animal"><code>Animal</code></a> instead</p>'))
+  assert.ok(html.includes('<figcaption class="example__caption">Making a sound, see <a href="documentation.html#Shape">Shape</a></figcaption>'))
+  assert.match(html, /Default:<\/dt><dd class="details__data"><ul class="details__list"><li><code>4<\/code>/)
   assert.ok(html.includes(`<p>A ${shape}</p>`))
   assert.match(html, /Throws<\/h3>.*TypeError.*When it is not a <a.*RangeError/s)
   assert.match(html, /Properties<\/h3>.*<code>sides<\/code>.*How many sides it has.*<code>red<\/code>/s)

@@ -2,35 +2,38 @@
   --primary: hsl(208, 29%, 48%);
   --primary-lighter: hsl(208, 29%, 88%);
   --primary-darker: hsl(208, 29%, 38%);
-  --font: hsl(230, 4%, 31%);
-  --char: hsl(0, 4%, 22%);
+  --primary-darkest: hsl(208, 29%, 28%);
   --white: hsl(0, 0%, 100%);
-  --jet: hsl(120, 1%, 17%);
-  --lightgrey: hsl(60, 3%, 93%);
 
   /* The first color is for light mode, the second one for dark mode */
-  --page: light-dark(hsl(208, 13%, 80%), var(--jet));
-  --surface: light-dark(hsl(208, 16%, 88%), var(--char));
-  --text: light-dark(hsl(210, 14%, 18%), var(--lightgrey));
+  --page: light-dark(hsl(208, 16%, 82%), hsl(208, 18%, 10%));
+  --surface: light-dark(hsl(208, 20%, 91%), hsl(208, 15%, 16%));
+  --header: light-dark(hsl(208, 20%, 86%), hsl(208, 15%, 21%));
+  --field: light-dark(hsl(208, 24%, 95%), hsl(208, 17%, 12%));
+  --text: light-dark(hsl(210, 14%, 18%), hsl(208, 12%, 92%));
   --heading: light-dark(hsl(210, 14%, 22%), var(--white));
   --accent: light-dark(hsl(208, 38%, 31%), var(--primary-lighter));
-  --border: light-dark(hsl(208, 11%, 71%), hsl(0, 3%, 36%));
+  --border: light-dark(hsl(208, 14%, 74%), hsl(208, 12%, 30%));
   --link: light-dark(hsl(208, 65%, 29%), hsl(208, 65%, 76%));
-  --hover: light-dark(hsl(208, 19%, 80%), hsl(208, 12%, 30%));
+  --hover: light-dark(hsl(208, 22%, 83%), hsl(208, 15%, 24%));
   --muted: light-dark(hsl(208, 11%, 33%), hsl(208, 10%, 72%));
   --tag: light-dark(hsl(208, 45%, 23%), hsl(208, 85%, 86%));
-  --tag-background: light-dark(hsl(208, 26%, 78%), hsl(208, 24%, 30%));
-  --field: light-dark(hsl(208, 18%, 93%), hsl(0, 4%, 17%));
+  --tag-background: light-dark(hsl(208, 32%, 80%), hsl(208, 30%, 28%));
   --note: light-dark(hsl(212, 75%, 32%), hsl(212, 90%, 76%));
   --tip: light-dark(hsl(145, 70%, 21%), hsl(140, 50%, 66%));
   --important: light-dark(hsl(265, 55%, 40%), hsl(265, 85%, 81%));
   --warning: light-dark(hsl(35, 90%, 23%), hsl(40, 80%, 63%));
   --caution: light-dark(hsl(0, 70%, 35%), hsl(3, 90%, 78%));
-  --code: light-dark(hsl(208, 26%, 18%), hsl(30, 45%, 84%));
-  --code-background: light-dark(hsl(208, 14%, 80%), hsl(0, 4%, 29%));
+  --code: light-dark(hsl(208, 40%, 22%), hsl(208, 45%, 87%));
+  --code-background: light-dark(hsl(208, 20%, 83%), hsl(208, 15%, 25%));
 
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  /* Fonts that computers already have, so there is nothing to download */
+  --sans: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+
+  font-family: var(--sans);
   color-scheme: light dark;
+  scroll-padding-top: 1rem;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -97,14 +100,19 @@ a {
 }
 
 code {
+  font-family: var(--mono);
+  font-size: 0.88em;
   color: var(--code);
   background: var(--code-background);
   padding: 0.1rem 0.35rem;
   border-radius: 3px;
 }
 
-.section__title {
-  font-family: serif;
+pre code.hljs {
+  padding: 1rem 1.2rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .tag {
@@ -115,15 +123,16 @@ code {
 }
 
 .grid {
-  font-family: sans-serif;
   display: grid;
-  font-size: 16px;
+  font-size: 1rem;
+  line-height: 1.55;
   height: 100%;
   grid-template-areas: 'aside main'
                        'aside foot';
   grid-template-columns: 17rem minmax(0, 1fr);
 }
 
+/* Only the list in here scrolls, the links and the search stay where they are */
 .side-nav {
   background-color: var(--surface);
   position: fixed;
@@ -133,14 +142,17 @@ code {
   width: 17rem;
   box-sizing: border-box;
   grid-area: aside;
-  overflow: auto;
-  display: block;
-  border-right: 2px solid var(--primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
 }
 
+/* With a lot of links this part scrolls by itself, so there is always room for the list */
 .pagenav {
-  text-align: center;
-  padding: 0.3rem 0.7rem 1rem;
+  flex: 0 1 auto;
+  overflow-y: auto;
+  padding: 0.8rem 0.9rem 0.6rem;
   background-color: var(--primary-darker);
 }
 
@@ -148,29 +160,41 @@ code {
   outline-color: var(--white);
 }
 
+.pagenav__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
 .pagenav__title {
-  color: #FFF;
-  font-size: 18px;
+  margin: 0;
+  color: var(--white);
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
 }
 
 .pagenav__version {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .pagenav__links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  justify-content: start;
+  gap: 0 1.4rem;
   list-style: none;
-  margin: 1rem 0;
+  margin: 0.5rem 0 0;
   padding: 0;
 }
 
 .pagenav__link {
   display: block;
   text-decoration: none;
-  padding: 0.3rem;
+  padding: 0.15rem 0;
   color: var(--primary-lighter);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
 .pagenav__link:hover,
@@ -181,24 +205,25 @@ code {
 }
 
 .theme-toggle {
-  padding: 0.3rem 0.8rem;
+  flex: none;
+  padding: 0.2rem 0.55rem;
   border: 1px solid var(--primary-lighter);
   border-radius: 3px;
   background: transparent;
   color: var(--white);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   cursor: pointer;
 }
 
 .theme-toggle:hover {
-  background-color: var(--primary);
+  background-color: var(--primary-darkest);
 }
 
 main {
   grid-area: main;
-  padding: 0 0.5rem 2rem 0.5rem;
-  height: 100%;
+  padding: 1rem 1rem 2rem;
+  min-width: 0;
 }
 
 footer {
@@ -209,28 +234,27 @@ footer {
   border-top: 1px solid var(--border);
 }
 
-.container {
-  color: var(--font);
-  margin: auto;
-}
-
+/* A page of text stays narrow, long lines are hard to read */
 .wrapper {
-  margin-bottom: 0.7rem;
+  box-sizing: border-box;
+  max-width: 60rem;
+  margin: 0 auto 1.25rem;
+  padding: 1.5rem 1.75rem 1.25rem;
   background-color: var(--surface);
-  padding: 0.6rem;
-  box-shadow: 0 0 0 1px var(--border);
-  border: 1px solid var(--surface);
-  border-radius: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   overflow-wrap: break-word;
 }
 
-.wrapper:first-child,
-.visually-hidden + .wrapper {
-  margin-top: 0.4rem;
+/* The ones with an id are entries in the documentation, those use the space there is */
+.wrapper[id] {
+  max-width: 100rem;
+  container-type: inline-size;
 }
 
 .wrapper h3 {
-  margin-bottom: 0.1rem;
+  margin-bottom: 0.3rem;
+  font-size: 1.05rem;
 }
 
 .wrapper img {
@@ -242,19 +266,16 @@ footer {
   height: 100%;
 }
 
-/* Stays in view while the list below it scrolls */
 .search {
-  position: sticky;
-  top: 0;
-  padding: 0.7rem;
-  background-color: var(--surface);
-  z-index: 1;
+  flex: none;
+  padding: 0.7rem 0.7rem 0.4rem;
 }
 
 .filter {
   width: 100%;
   box-sizing: border-box;
   padding: 0.5rem;
+  font: inherit;
   font-size: 0.95rem;
   border: 1px solid var(--muted);
   border-radius: 3px;
@@ -271,49 +292,241 @@ footer {
   display: none !important;
 }
 
+.wrapper__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.3rem 1.5rem;
+}
+
 .title {
   color: var(--heading);
-  margin-top: 0;
+  margin: 0;
+  min-width: 0;
+  font-size: 1.6rem;
+  line-height: 1.25;
 }
 
 .title__params {
   color: var(--accent);
+  font-weight: 400;
+}
+
+/* The kind, category, version, and source of an entry */
+.meta,
+.meta__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1.2rem;
+}
+
+.meta {
+  color: var(--muted);
+}
+
+.meta__facts {
+  margin: 0;
+}
+
+.meta__item {
+  position: relative;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.meta__item dd {
+  margin: 0;
+}
+
+.signature {
+  position: relative;
+  margin-top: 0.5rem;
+}
+
+.signature__line {
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.3rem 0.7rem;
+  border-radius: 5px;
+  background: var(--tag-background);
+  color: var(--tag);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.signature__arrow {
+  white-space: nowrap;
+}
+
+.signature__line + .signature__line {
+  margin-top: 0.3rem;
+}
+
+.description {
+  max-width: 80ch;
+  margin: 1rem 0 1.4rem;
+  font-size: 1.03rem;
+}
+
+.description > :first-child {
+  margin-top: 0;
+}
+
+.description > :last-child {
+  margin-bottom: 0;
 }
 
 .details {
-  border-left: 3px solid var(--border);
-  padding-left: 0.3rem;
+  margin: 1.4rem 0;
 }
 
-.dummy, .nav {
-  list-style: none;
+.details dl {
+  margin: 0;
 }
 
+.details__item {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.details__item + .details__item {
+  margin-top: 0.4rem;
+}
+
+.details__tag {
+  flex: none;
+  color: var(--muted);
+}
+
+.details__data {
+  margin: 0;
+  min-width: 0;
+}
+
+.details__list,
 .nav {
+  list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.nav__section {
-  margin-bottom: 1rem;
+.nav__tools {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  padding: 0 0.7rem 0.45rem;
 }
 
-.nav__title,
-.nav__empty {
-  margin: 0;
-  padding: 0.3rem 0.7rem;
-  border-left: 3px solid transparent;
-  color: var(--muted);
-  font-size: 0.85rem;
+.nav__tools[hidden] {
+  display: none;
 }
 
-.nav__title {
-  font-weight: bold;
+.nav__tool {
+  padding: 0.2rem 0.45rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.82rem;
   cursor: pointer;
 }
 
+.nav__tool:hover {
+  background-color: var(--hover);
+}
+
+.nav__tool:disabled {
+  background: none;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The padding keeps links out from under the title that stays at the top */
+.nav__list {
+  flex: 1 0 50%;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  scroll-padding-top: 3rem;
+}
+
+.nav__title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--header);
+  color: var(--heading);
+  font-weight: bold;
+  list-style: none;
+  cursor: pointer;
+}
+
+.nav__title::-webkit-details-marker {
+  display: none;
+}
+
+/* The arrow, it points down when the section is open */
+.nav__title::before {
+  content: '';
+  flex: none;
+  width: 0.42rem;
+  height: 0.42rem;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+.nav__section[open] > .nav__title::before {
+  transform: translateY(-0.12rem) rotate(45deg);
+}
+
 .nav__title:hover {
-  color: inherit;
+  background-color: var(--hover);
+}
+
+/* Shows which section the current page is in when it's closed */
+.nav__section:not([open]):has([aria-current]) > .nav__title {
+  box-shadow: inset 3px 0 var(--primary);
+}
+
+.nav__title:focus-visible,
+.nav__link:focus-visible {
+  outline-offset: -3px;
+}
+
+.nav__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nav__count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: normal;
+}
+
+.nav__section > .nav {
+  padding: 0.3rem 0 0.6rem;
+}
+
+.nav__empty {
+  margin: 0;
+  padding: 0.3rem 0.9rem;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .nav__link {
@@ -326,6 +539,11 @@ footer {
   overflow-wrap: anywhere;
 }
 
+/* Lines up with the title of the section */
+details > .nav > .nav__item > .nav__link {
+  padding-left: 1.7rem;
+}
+
 .nav__link:hover {
   background-color: var(--hover);
 }
@@ -336,59 +554,35 @@ footer {
   font-weight: bold;
 }
 
-.details__tag {
-  padding-left: 0.5rem;
-  width: auto;
-  float: left;
-}
-
-.details__data {
-  margin-left: 4rem;
-  margin-top: 0.7rem;
-  margin-bottom: 0.7rem;
-}
-
-.tables {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 /* A table that is too wide scrolls by itself, instead of the whole page */
 .params,
 .returns,
 .properties,
 .throws {
   overflow-x: auto;
+  margin-bottom: 1.2rem;
 }
 
-/* These go below the other tables, and use the full width */
-.properties,
-.throws {
-  grid-column: 1 / -1;
+.params:empty,
+.returns:empty {
+  display: none;
 }
 
-/* Only needed when there is a table above it */
-:not(:empty) ~ .properties,
-:not(:empty) ~ .throws {
-  margin-top: 1rem;
-}
-
-.returns {
-  grid-column: 2;
-}
-
-.params {
-  padding-right: 0.5rem;
-  grid-column: 1
-}
-
-.params__table {
-  border: 1px solid var(--border);
-  width: 100%;
-}
-
-.params__head, .returns__head, .properties__head, .throws__head {
+.params__head,
+.returns__head,
+.properties__head,
+.throws__head {
   margin-top: 0;
+}
+
+/* Collapsed borders can't have round corners */
+.params__table {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 6px;
+  background-color: var(--field);
 }
 
 .params code {
@@ -396,15 +590,32 @@ footer {
 }
 
 .params__td--name code {
-  font-size: 100%;
+  font-size: 1em;
 }
 
 th {
   text-align: left;
 }
 
+/* Next to each other when there is enough room */
+@container (min-width: 64rem) {
+  .tables {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 1.25rem;
+  }
+
+  .params:empty + .returns,
+  .params:has(+ .returns:empty),
+  .properties,
+  .throws {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Quotes from markdown, an alert is a quote with a label and its own color */
-blockquote {
+blockquote,
+.alert {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
   border-left: 4px solid var(--muted);
@@ -412,11 +623,13 @@ blockquote {
   background-color: var(--field);
 }
 
-blockquote > :first-child {
+blockquote > :first-child,
+.alert > :first-child {
   margin-top: 0;
 }
 
-blockquote > :last-child {
+blockquote > :last-child,
+.alert > :last-child {
   margin-bottom: 0;
 }
 
@@ -470,16 +683,35 @@ blockquote > :last-child {
 }
 
 .params__th {
-  padding: 0.7rem;
+  padding: 0.45rem 0.9rem;
   border-bottom: 1px solid var(--border);
+  background-color: var(--header);
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
-.params__tbody tr {
-  border-bottom: 1px solid var(--border);
+.params__th:first-child {
+  border-top-left-radius: 5px;
+}
+
+.params__th:last-child {
+  border-top-right-radius: 5px;
+}
+
+/* Lines the columns up between tables */
+.params__th--name,
+.params__th--type {
+  width: 9rem;
 }
 
 .params__td {
-  padding: 0.7rem;
+  padding: 0.55rem 0.9rem;
+  vertical-align: baseline;
+}
+
+.params__tr + .params__tr .params__td {
+  border-top: 1px solid var(--border);
 }
 
 /* Markdown puts descriptions in a paragraph, the cell already has the space it needs around it */
@@ -492,13 +724,14 @@ blockquote > :last-child {
 }
 
 .params__type {
+  font-family: var(--mono);
+  font-size: 0.88em;
   color: var(--accent);
 }
 
 /* These tables have no names, so the type gets the same box a name has in the other ones */
 .returns .params__type,
 .throws .params__type {
-  font-family: monospace;
   color: var(--code);
   background: var(--code-background);
   padding: 0.1rem 0.35rem;
@@ -509,6 +742,15 @@ blockquote > :last-child {
 
 .params__td--optional {
   color: var(--accent);
+}
+
+.example {
+  margin: 1.2rem 0 0;
+}
+
+.example__caption {
+  margin-bottom: -0.6rem;
+  font-weight: bold;
 }
 
 /* The menu button and the menu itself, only on small screens */
@@ -539,18 +781,32 @@ blockquote > :last-child {
 }
 
 @media only screen and (max-width: 860px) {
-
   body {
     overflow-x: hidden;
   }
 
   .title {
-    font-size: 20px;
+    font-size: 1.35rem;
+  }
+
+  main {
+    padding: 1rem 0.7rem 2rem;
+  }
+
+  .wrapper {
+    padding: 1.1rem 1rem 0.8rem;
+  }
+
+  .grid {
+    display: block;
   }
 
   .side-nav {
     position: static;
+    display: block;
     width: auto;
+    height: auto;
+    overflow: visible;
   }
 
   /* A hidden menu can not be reached with the keyboard either */
@@ -559,7 +815,9 @@ blockquote > :last-child {
     top: 0;
     bottom: 0;
     left: 0;
+    display: flex;
     width: min(80%, 20rem);
+    overflow: hidden;
     z-index: 3;
     visibility: hidden;
     transform: translateX(-100%);
@@ -578,32 +836,83 @@ blockquote > :last-child {
 
   /* Leaves room for the menu button, also when jumping to a function */
   .js {
-    scroll-padding-top: 3.5rem;
+    scroll-padding-top: 4rem;
   }
 
   .js main {
-    padding-top: 3rem;
+    padding-top: 3.8rem;
   }
+}
 
-  .tables {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .returns {
-    grid-column: 1;
-  }
-
-  .params {
-    grid-column: 1;
-    padding: 0;
-  }
-
-  .returns__head {
-    margin-top: 0.5rem;
-  }
-
-  .grid {
+/* Stacks the cells of a row, or the description ends up out of view on a phone */
+@media only screen and (max-width: 600px) {
+  .params__table,
+  .params__tbody {
     display: block;
+  }
+
+  /* Screen readers still need the names of the columns */
+  .params__thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .params,
+  .returns,
+  .properties,
+  .throws {
+    position: relative;
+  }
+
+  .params__tbody .params__tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.7rem;
+    padding: 0.65rem 0.8rem;
+  }
+
+  .params__tr + .params__tr {
+    border-top: 1px solid var(--border);
+  }
+
+  .params__tr .params__td,
+  .params__tr + .params__tr .params__td {
+    padding: 0;
+    border: 0;
+  }
+
+  .params__td:empty {
+    display: none;
+  }
+
+  .params__td--description {
+    flex-basis: 100%;
+  }
+
+  /* These two mean nothing without their column */
+  .params__td--optional::before {
+    content: 'Optional: ';
+  }
+
+  .params__td--defaultvalue::before {
+    content: 'Default: ';
+  }
+}
+
+/* A phone on its side has no room to keep the links in view, so the whole menu scrolls */
+@media (max-height: 480px) {
+  .side-nav,
+  .js .side-nav {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .nav__list {
+    overflow: visible;
   }
 }
 

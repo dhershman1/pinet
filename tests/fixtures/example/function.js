@@ -7,6 +7,14 @@
  */
 
 /**
+ * @constant {Number} MAX_TRIES
+ * @category Function
+ * @description The most times {@link retry} can try
+ * @default 10
+ */
+const MAX_TRIES = 10
+
+/**
  * @name retry
  * @function
  * @since v1.3.0
@@ -17,7 +25,7 @@
  * @param {Function} fn The async function to run
  * @return {Promise} The result of the first run that works, or the error of the last one
  * @throws {TypeError} When fn is not a function
- * @example
+ * @example <caption>Try three times, with a short break in between</caption>
  * retry({ times: 3, wait: 100 }, () => fetch('https://example.com')).then(console.log)
  */
 const retry = ({ times, wait = 0 }, fn) => {
@@ -42,4 +50,4 @@ const retry = ({ times, wait = 0 }, fn) => {
  */
 const noop = () => {}
 
-module.exports = { noop, retry }
+module.exports = { MAX_TRIES, noop, retry }

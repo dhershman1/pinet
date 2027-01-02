@@ -15,7 +15,10 @@ function buildSection (title, items) {
     ]), items))
 
   return title
-    ? compile('details', { class: 'nav__section', open: '' }, [compile('summary', { class: 'nav__title' }, [escape(title)]), list])
+    ? compile('details', { class: 'nav__section', open: '' }, [compile('summary', { class: 'nav__title' }, [
+      span({ class: 'nav__name' }, [escape(title)]),
+      span({ class: 'nav__count' }, [String(items.length)])
+    ]), list])
     : div({ class: 'nav__section' }, [list])
 }
 
@@ -50,6 +53,24 @@ function buildFunctionNav (nav, hasGuides) {
 }
 
 /**
+ * Builds the buttons that open or close every section at once
+ * The search script shows them, without scripts they would not do anything
+ * @param {Array} sections The html of every section
+ * @returns {Array} The html, or an empty array when there are not enough sections to need it
+ */
+function buildTools (sections) {
+  const button = (label, isOpen) =>
+    compile('button', { class: 'nav__tool', type: 'button', 'data-open': isOpen }, [text(label)])
+
+  return sections.filter(section => section.startsWith('<details')).length > 1
+    ? [div({ class: 'nav__tools', role: 'group', 'aria-label': 'Categories', hidden: '' }, [
+        button('Open all', true),
+        button('Collapse all', false)
+      ])]
+    : []
+}
+
+/**
  * Handles building out our navigation above our function nav, this is for navigating to different pages and the github
  * @param {Object} packageJson The package json options
  * @param {Boolean} changelog A changelog boolean to determine if we need to render a log
@@ -65,15 +86,17 @@ function buildPageNav (packageJson, changelog, links = []) {
   ]
 
   return div({ class: 'pagenav' }, [
-    p({ class: 'pagenav__title' }, [
-      compile('strong', {}, [escape(capitalize(name))]),
-      span({ class: 'pagenav__version' }, [escape(` v${version}`)])
+    div({ class: 'pagenav__head' }, [
+      p({ class: 'pagenav__title' }, [
+        compile('strong', {}, [escape(capitalize(name))]),
+        span({ class: 'pagenav__version' }, [escape(` v${version}`)])
+      ]),
+      // The theme script shows this one, without scripts it would not do anything
+      compile('button', { class: 'theme-toggle', type: 'button', hidden: '' }, [text('Dark mode')])
     ]),
     ul({ class: 'pagenav__links' }, map(({ name, link }) =>
       li({}, [a({ class: 'pagenav__link', href: link }, [escape(name)])]),
-    concat(links, defaultLinks))),
-    // The theme script shows this one, without scripts it would not do anything
-    compile('button', { class: 'theme-toggle', type: 'button', hidden: '' }, [text('Dark mode')])
+    concat(links, defaultLinks)))
   ])
 }
 
@@ -88,15 +111,20 @@ function buildPageNav (packageJson, changelog, links = []) {
  * @param {Object} param2.changelog The changelog markdown information
  */
 function navbar (nav, { links }, { pkg, guides = [], changelog }) {
+  const sections = [...buildGuideNav(guides), ...buildFunctionNav(nav, guides.length > 0)]
+
   return compile('nav', { class: 'side-nav', id: 'pinet-nav', 'aria-label': 'Documentation' }, [
     buildPageNav(pkg, changelog, links),
     div({ class: 'search', role: 'search' }, [
       input({ class: 'filter', type: 'search', id: 'pinetFilter', placeholder: 'Search', 'aria-label': 'Search' })
     ]),
-    ...buildGuideNav(guides),
-    ...buildFunctionNav(nav, guides.length > 0),
-    // Screen readers read this out when it changes
-    p({ class: 'nav__empty', role: 'status' }, [])
+    ...buildTools(sections),
+    // Only this part scrolls, so everything above it is always there
+    div({ class: 'nav__list' }, [
+      ...sections,
+      // Screen readers read this out when it changes
+      p({ class: 'nav__empty', role: 'status' }, [])
+    ])
   ])
 }
 

@@ -17,23 +17,26 @@
 
 Yet another documentation template for [jsdoc](https://jsdoc.app/), built on a small functional html engine you can use too
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhershman1/pinet/master/assets/screenshot-dark.png">
-  <img alt="The documentation of groupBy from Kyanite, with a searchable nav, its parameters, and a highlighted example" src="https://raw.githubusercontent.com/dhershman1/pinet/master/assets/screenshot-light.png">
-</picture>
+## Features
 
-- Clean single page documentation with a searchable nav, filterable by name or category
-- Optional source code pages for every function
-- Your README as the home page and your changelog as its own page
-- Light and dark mode, following the system or a button
-- Made to work with a keyboard and screen readers
-- Code highlighting done while your docs build, no scripts loaded from a CDN
-- Extra tags for functional libraries like `@category` and `@sig`
+- **Accessible out of the box:** made to work with a keyboard and screen readers, and good color contrast between light and dark modes. (Checked with [axe](https://github.com/dequelabs/axe-core) against WCAG 2.2 AA)
+- **Made for phones too:** we make the nav into a menu and have the tables stack to prevent sideways scrolling
+- **Easy to search:** everything is on one page, with a nav you can filter by name or category, and sections you can collapse
+- **Light and dark mode:** loads in using system settings, but also has a button if someone wants a change
+- **More than functions:** the README is your homepage, while things like the changelog and guides all get their own pages
+- **Source code:** optional pages with the source of every function
+- **Nothing to load:** code is highlighted while your docs build, and no scripts, styles, or fonts come from a CDN
+- **Made for functional libraries:** extra tags like `@category` and `@sig`
 
 ## See It In Action
 
 - [Kyanite](https://kyanite.dusty.codes/)
 - [Phone-Fns](https://phone-fns.dusty.codes/)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhershman1/pinet/master/assets/screenshot-dark.png">
+  <img alt="The documentation of groupBy from Kyanite, with a searchable nav, its parameters, and a highlighted example" src="https://raw.githubusercontent.com/dhershman1/pinet/master/assets/screenshot-light.png">
+</picture>
 
 ## Install
 
@@ -97,8 +100,8 @@ All of these go in the `pinet` section of your jsdoc config, and all of them are
 | `favicon` | `String` | Path to an icon for the browser tab, like an `.svg`, `.png`, or `.ico` file. It's copied into the `static` folder of your docs |
 | `links` | `Array` | Extra links for the nav, each one is an object with a `name` and a `link` |
 | `lang` | `String` | The `lang` attribute of the `html` tag, defaults to `en` |
-| `customTags` | `Array` | Names of custom tags to show in each functions details list, see [Custom Tags](#custom-tags) |
-| `meta` | `Array` | Meta tags to add to each page, each object is turned into a `meta` element with its properties as attributes. UTF-8 is used when you don't set a `charset` |
+| `customTags` | `Array` | Names of custom tags to show for each function, see [Custom Tags](#custom-tags) |
+| `meta` | `Array` | Meta tags to add to each page, each object is turned into a `meta` element with its properties as attributes. A `charset` (UTF-8) and a `viewport` that fits phones are added when you don't set your own |
 
 Pinet also follows jsdoc's own `verbose` option (`opts.verbose`), which logs each step of the build. Handy for finding where a build goes wrong.
 
@@ -165,8 +168,8 @@ Pinet comes with a few extra tags. Add its `tags.js` to your jsdoc plugins to us
 
 | Tag | Description |
 | --- | --- |
-| `@category` | A category for the function, shown as a tag in the details and the nav, and searchable |
-| `@signature` or `@sig` | A type signature like `a -> b -> c`, each line becomes its own entry |
+| `@category` | A category for the function, shown next to its title and as a section in the nav, and searchable |
+| `@signature` or `@sig` | A type signature like `a -> b -> c`, shown below the title, each line becomes its own entry |
 | `@recipe` | A short recipe or usage note, each line becomes its own entry |
 
 ```js
@@ -180,7 +183,7 @@ Pinet comes with a few extra tags. Add its `tags.js` to your jsdoc plugins to us
  */
 ```
 
-To show a tag in each functions details list, add its name to the `customTags` option (use `signature` for both `@signature` and `@sig`). The nav always uses `@category`.
+To show a tag for each function, add its name to the `customTags` option (use `signature` for both `@signature` and `@sig`). The nav always uses `@category`.
 
 Any other tag jsdoc puts on a doclet can go in `customTags` too, its value is shown as plain text.
 

@@ -27,3 +27,9 @@ test('title -- escapes names and types', () => {
     '<h2 class="title section__title">&lt;x&gt;<span class="title__params">(&lt;a&gt;)</span> → {Array.&lt;String&gt;}</h2>'
   )
 })
+
+test('title -- leaves out params that are a part of another one', () => {
+  const params = [{ name: 'opts' }, { name: 'opts.sound' }, { name: 'list' }, { name: 'list[].id' }, {}]
+
+  assert.match(title({ name: 'speak', kind: 'function', params }), />\(opts, list, \)</)
+})

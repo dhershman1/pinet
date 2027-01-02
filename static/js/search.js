@@ -3,6 +3,9 @@ const sidebar = document.querySelector('.side-nav')
 const menuButton = document.querySelector('.menu-button')
 const covered = document.querySelectorAll('main, footer')
 const sections = Array.from(document.querySelectorAll('.nav__section'))
+const list = document.querySelector('.nav__list')
+const tools = document.querySelector('.nav__tools')
+const toolButtons = Array.from(document.querySelectorAll('.nav__tool'))
 const status = document.querySelector('.nav__empty')
 const pageLinks = Array.from(document.querySelectorAll('.pagenav__link'))
 const items = Array.from(document.querySelectorAll('.nav__item')).map(el => ({
@@ -14,7 +17,7 @@ const items = Array.from(document.querySelectorAll('.nav__item')).map(el => ({
   category: el.getAttribute('data-cat').toLowerCase()
 }))
 
-/* global location, sessionStorage */
+/* global getComputedStyle, location, sessionStorage */
 
 // The place of the fuzzy match in the list of the rank function
 const fuzzyScore = 4
@@ -31,8 +34,14 @@ function readClosed () {
 // The titles of the sections that were closed, remembered until the browser tab is closed
 const closed = new Set(readClosed())
 
+function saveClosed () {
+  try {
+    sessionStorage.setItem('pinet-closed', JSON.stringify([...closed]))
+  } catch {}
+}
+
 function getTitle (section) {
-  return section.querySelector('.nav__title')?.textContent
+  return section.querySelector('.nav__name')?.textContent
 }
 
 // Pinet turns characters that are not safe in a file name into `_` for its source pages
@@ -79,9 +88,18 @@ function filterItems () {
 
   items.forEach(({ el }, index) => el.classList.toggle('hidden', scores[index] === -1 || scores[index] >= limit))
   sections.forEach(section => {
-    section.classList.toggle('hidden', !section.querySelector('.nav__item:not(.hidden)'))
+    const found = section.querySelectorAll('.nav__item:not(.hidden)').length
+    const counter = section.querySelector('.nav__count')
+
+    section.classList.toggle('hidden', found === 0)
     section.open = value !== '' || !closed.has(getTitle(section))
+
+    if (counter) {
+      counter.textContent = found
+    }
   })
+  // Everything that was found is open during a search
+  toolButtons.forEach(button => { button.disabled = value !== '' })
 
   const count = items.filter(({ el }) => !el.classList.contains('hidden')).length
 
@@ -112,11 +130,14 @@ function markCurrent () {
     current.link.setAttribute('aria-current', 'page')
     current.section.open = true
 
+    // The whole menu scrolls on very short screens, the title of a section covers the top of the list on others
+    const scroller = getComputedStyle(list).overflowY === 'auto' ? list : sidebar
     const box = current.link.getBoundingClientRect()
-    const top = search.getBoundingClientRect().bottom
+    const view = scroller.getBoundingClientRect()
+    const overlap = current.section.querySelector('.nav__title')?.offsetHeight ?? 0
 
-    if (box.top < top || box.bottom > sidebar.clientHeight) {
-      sidebar.scrollTop += box.top - sidebar.clientHeight / 2
+    if (box.top < view.top + overlap || box.bottom > view.bottom) {
+      scroller.scrollTop += box.top - view.top - view.height / 2
     }
   }
 }
@@ -173,9 +194,18 @@ sections.forEach(section => section.querySelector('.nav__title')?.addEventListen
     closed.delete(title)
   }
 
-  try {
-    sessionStorage.setItem('pinet-closed', JSON.stringify([...closed]))
-  } catch {}
+  saveClosed()
+}))
+
+toolButtons.forEach(button => button.addEventListener('click', () => {
+  const isOpen = button.dataset.open === 'true'
+
+  sections.filter(getTitle).forEach(section => {
+    section.open = isOpen
+    closed[isOpen ? 'delete' : 'add'](getTitle(section))
+  })
+  list.scrollTop = 0
+  saveClosed()
 }))
 
 menuButton.addEventListener('click', () => toggleMenu(true))
@@ -200,6 +230,10 @@ window.addEventListener('resize', () => {
   toggleMenu(false)
   markScrollable()
 })
+
+if (tools) {
+  tools.hidden = false
+}
 
 // Browsers can keep what was typed when going back to a page
 filterItems()

@@ -1,5 +1,43 @@
 # Changelog
 
+## v2.4.0
+
+### New
+
+- A new design, everything is still in the same place but it's a lot easier to read
+  - The description comes right after the title, instead of below a list of details
+  - The category, version, and source are next to the title, and signatures are right below it
+  - `@deprecated` is a warning above the parameters, so it's hard to miss
+  - Entries use the space of wide screens, with the parameters and returns next to each other when they fit
+  - Tables stack on phones, before the description ended up out of view
+  - Dark mode is blue-grey like the rest, and everything uses the same font
+- The links, theme button, and search stay in view while the list of functions scrolls
+- Categories in the nav are easier to see, and show how many functions they have
+  - The count follows your search
+  - The one you're in stays at the top while you scroll
+- Buttons to open or collapse every category at once
+- `@default` values are shown
+- Docs fit phones without any setup, a `viewport` is added when the `meta` option doesn't have one
+- An example with a `<caption>` shows it above its own block of code
+
+### Improved
+
+- The kind is not shown for functions anymore, their title already has the parameters
+- Titles leave out params that are a part of another one, `speak(opts, opts.sound)` is now `speak(opts)`
+
+### Accessibility
+
+- Tables are still tables for screen readers when they are stacked on a phone
+- Links in the nav never end up behind the title of their category when you use the keyboard
+- Every button and link in the nav is large enough to hit easily
+
+### Chore
+
+- New screenshots in the README for the new design, and the features are above them now
+- Some class names changed with the design, only something to check if you have your own styles
+  - The kind, category, version, and source moved from `details` to `meta`, and signatures to `signature`
+  - `dummy` is now `details__list`
+
 ## v2.3.0
 
 ### New
