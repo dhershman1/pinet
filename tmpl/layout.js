@@ -75,6 +75,8 @@ function layout (opts) {
         ...buildFavicon(opts.favicon),
         link({ href: 'static/css/main.css', rel: 'stylesheet' }),
         link({ href: 'static/css/hl.css', rel: 'stylesheet' }),
+        // Comes last, so the users own styles win from ours
+        ...(opts.css ? [link({ href: 'static/theme.css', rel: 'stylesheet' })] : []),
         compile('script', { src: 'static/js/theme.js' }, [])
       ]),
       compile('body', { id: 'root' }, [div({ class: 'grid' }, [
