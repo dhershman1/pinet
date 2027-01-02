@@ -42,6 +42,36 @@ function publish (taffyData, opts) {
   let pkg = null
   let guides = []
 
+  /**
+   * Copies a file from the options into the static folder of the docs
+   * If the file can't be found let the user know and continue without it
+   * @param {String} option The option with the path to the file
+   * @param {String} label What to call the file in messages
+   * @param {String} name The name of the file in the static folder
+   * @returns {Promise} Resolves once the file is copied
+   */
+  function copyOwn (option, label, name) {
+    const file = pinet[option]
+
+    if (!file) {
+      _log(`No ${label} Found Skipping...`)
+      return Promise.resolve()
+    }
+
+    _log(`Copying ${label}...`)
+    return fs.mkdir(dest('static'), { recursive: true })
+      .then(() => fs.copyFile(file, dest(path.join('static', name))))
+      .catch(err => {
+        if (err.code === 'ENOENT') {
+          console.error(`${label} could not be found at ${file}. Continuing without...`)
+          pinet[option] = undefined
+          return
+        }
+
+        throw err
+      })
+  }
+
   _log('Starting Write...')
   _log('Destination:', opts.destination)
   // Generate the destination folder
@@ -69,26 +99,9 @@ function publish (taffyData, opts) {
         }
       })
     })
-    // Copy over the favicon before any page is rendered, since every page links to it
-    // If the file can't be found let the user know and continue without it
-    .then(() => {
-      if (pinet.favicon) {
-        _log('Copying Favicon...')
-        return fs.mkdir(dest('static'), { recursive: true })
-          .then(() => fs.copyFile(pinet.favicon, dest(path.join('static', path.basename(pinet.favicon)))))
-          .catch(err => {
-            if (err.code === 'ENOENT') {
-              console.error(`Favicon could not be found at ${pinet.favicon}. Continuing without...`)
-              pinet.favicon = undefined
-              return
-            }
-
-            throw err
-          })
-      }
-
-      _log('No Favicon Found Skipping...')
-    })
+    // Copy over the users own files before any page is rendered, since every page links to them
+    .then(() => copyOwn('favicon', 'Favicon', path.basename(pinet.favicon ?? '')))
+    .then(() => copyOwn('css', 'Stylesheet', 'theme.css'))
     // If the user has a folder of guides then read those first, since every page has them in its nav
     // If the folder can't be found let the user know and continue without it
     .then(() => {

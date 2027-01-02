@@ -255,3 +255,32 @@ test('publish -- links, throws, and properties end up in the docs', async () => 
   assert.match(html, /Throws<\/h3>.*TypeError.*When it is not a <a.*RangeError/s)
   assert.match(html, /Properties<\/h3>.*<code>sides<\/code>.*How many sides it has.*<code>red<\/code>/s)
 })
+
+test('publish -- a custom stylesheet is copied and every page loads it after the others', async () => {
+  const css = path.join(fixtures, 'theme.css')
+  const { code, stderr, destination } = await build('theme', { css, changelog: path.join(fixtures, 'CHANGELOG.md') })
+  const files = (await fs.readdir(destination)).filter(file => file.endsWith('.html'))
+  const pages = await Promise.all(files.map(file => read(destination, file)))
+
+  assert.equal(code, 0, stderr)
+  assert.equal(await read(destination, 'static/theme.css'), await fs.readFile(css, 'utf8'))
+  assert.equal(files.length, 5)
+  pages.forEach((html, i) => assert.match(html, /hl\.css" rel="stylesheet"><link href="static\/theme\.css" rel="stylesheet"><script/, files[i]))
+})
+
+test('publish -- a missing stylesheet is reported and the build still finishes', async () => {
+  const { code, stderr, destination } = await build('notheme', { css: path.join(fixtures, 'nope.css') })
+
+  assert.equal(code, 0, stderr)
+  assert.match(stderr, /Stylesheet could not be found at .*nope\.css/)
+  assert.doesNotMatch(await read(destination, 'index.html'), /theme\.css/)
+})
+
+test('publish -- every variable in the README is in the stylesheet', async () => {
+  const readme = await fs.readFile(path.join(root, 'README.md'), 'utf8')
+  const styles = await fs.readFile(path.join(root, 'static/css/main.css'), 'utf8')
+  const names = [...readme.matchAll(/^\| `(--[\w-]+)` /gm)].map(([, name]) => name)
+
+  assert.ok(names.length > 10)
+  names.forEach(name => assert.ok(styles.includes(`  ${name}: `), name))
+})
