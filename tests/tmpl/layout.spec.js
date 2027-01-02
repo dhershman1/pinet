@@ -27,7 +27,7 @@ test('layout -- uses the title, language, and meta options', () => {
 
   assert.match(html, /<html lang="fr">/)
   assert.match(html, /<title>My &lt;Docs&gt;<\/title>/)
-  assert.match(html, /<head><meta charset="UTF-8"><meta name="description" content="Docs"><title>/)
+  assert.match(html, /<meta charset="UTF-8"><meta name="description" content="Docs"><title>/)
 })
 
 test('layout -- renders children into main', () => {
@@ -115,12 +115,14 @@ test('layout -- the footer shows the version of pinet', () => {
   assert.ok(html.includes(`<footer>Powered by <a href="https://github.com/dhershman1/pinet">Pinet</a> v${version}</footer>`))
 })
 
-test('layout -- uses utf-8 unless the meta option has its own charset', () => {
+test('layout -- uses utf-8 and fits phones unless the meta option has its own', () => {
   const head = meta => layout({ meta })([], [], extras).split('<title>')[0]
-  const viewport = { name: 'viewport', content: 'width=device-width' }
+  const charset = '<meta charset="UTF-8">'
+  const viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">'
 
-  assert.match(head(undefined), /<head><meta charset="UTF-8">$/)
-  assert.match(head([viewport]), /<head><meta charset="UTF-8"><meta name="viewport"/)
-  assert.doesNotMatch(head([viewport, { charset: 'latin1' }]), /UTF-8/)
+  assert.ok(head(undefined).endsWith(`<head>${charset}${viewport}`))
+  assert.ok(head([{ name: 'author', content: 'Me' }]).endsWith(`${charset}${viewport}<meta name="author" content="Me">`))
+  assert.ok(head([{ charset: 'latin1' }]).endsWith(`<head>${viewport}<meta charset="latin1">`))
+  assert.ok(head([{ name: 'Viewport', content: 'width=500' }]).endsWith(`<head>${charset}<meta name="Viewport" content="width=500">`))
   assert.doesNotMatch(head([{ 'http-equiv': 'Content-Type', content: 'text/html; charset=latin1' }]), /UTF-8/)
 })

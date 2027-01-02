@@ -11,11 +11,16 @@ const { version } = require('../package.json')
  * @param {Array} metaArr An array of Objects that will build out meta links in our layout
  */
 function buildMeta (metaArr) {
-  const hasCharset = metaArr.some(attr => Object.entries(attr).some(([key, val]) =>
-    key.toLowerCase() === 'charset' || (key.toLowerCase() === 'http-equiv' && /^content-type$/i.test(val))))
+  const has = (key, value) => metaArr.some(attr => Object.entries(attr).some(([k, v]) =>
+    k.toLowerCase() === key && (!value || String(v).toLowerCase() === value)))
 
-  // Without a charset browsers have to guess, and symbols like the arrow in our titles can turn into garbage
-  return map(meta, hasCharset ? metaArr : [{ charset: 'UTF-8' }, ...metaArr])
+  return map(meta, [
+    // Without a charset browsers have to guess, and symbols like the arrow in our titles can turn into garbage
+    ...(has('charset') || has('http-equiv', 'content-type') ? [] : [{ charset: 'UTF-8' }]),
+    // Without a viewport phones show the desktop version, zoomed out until it fits
+    ...(has('name', 'viewport') ? [] : [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }]),
+    ...metaArr
+  ])
 }
 
 /**
@@ -70,6 +75,8 @@ function layout (opts) {
         ...buildFavicon(opts.favicon),
         link({ href: 'static/css/main.css', rel: 'stylesheet' }),
         link({ href: 'static/css/hl.css', rel: 'stylesheet' }),
+        // Comes last, so the users own styles win from ours
+        ...(opts.css ? [link({ href: 'static/theme.css', rel: 'stylesheet' })] : []),
         compile('script', { src: 'static/js/theme.js' }, [])
       ]),
       compile('body', { id: 'root' }, [div({ class: 'grid' }, [

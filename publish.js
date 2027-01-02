@@ -10,7 +10,7 @@ const layout = require('./tmpl/layout')
 const container = require('./tmpl/container')
 const source = require('./tmpl/source')
 const log = require('./_internals/_log')
-const _sourceFile = require('./_internals/_sourceFile')
+const buildEntries = require('./_internals/_entries')
 const { buildUrls } = require('./_internals/_links')
 const { checkPages, readGuides } = require('./_internals/_guides')
 
@@ -42,6 +42,36 @@ function publish (taffyData, opts) {
   let pkg = null
   let guides = []
 
+  /**
+   * Copies a file from the options into the static folder of the docs
+   * If the file can't be found let the user know and continue without it
+   * @param {String} option The option with the path to the file
+   * @param {String} label What to call the file in messages
+   * @param {String} name The name of the file in the static folder
+   * @returns {Promise} Resolves once the file is copied
+   */
+  function copyOwn (option, label, name) {
+    const file = pinet[option]
+
+    if (!file) {
+      _log(`No ${label} Found Skipping...`)
+      return Promise.resolve()
+    }
+
+    _log(`Copying ${label}...`)
+    return fs.mkdir(dest('static'), { recursive: true })
+      .then(() => fs.copyFile(file, dest(path.join('static', name))))
+      .catch(err => {
+        if (err.code === 'ENOENT') {
+          console.error(`${label} could not be found at ${file}. Continuing without...`)
+          pinet[option] = undefined
+          return
+        }
+
+        throw err
+      })
+  }
+
   _log('Starting Write...')
   _log('Destination:', opts.destination)
   // Generate the destination folder
@@ -49,46 +79,27 @@ function publish (taffyData, opts) {
     // Loop through documentation data
     .then(() => {
       // Links can point to something further down, so every name has to be known up front
-      const urls = buildUrls(data().get().filter(({ kind }) => kind !== 'package'))
+      const doclets = data().get()
+      const entries = buildEntries(doclets.filter(({ kind }) => kind !== 'package'))
+      const urls = buildUrls(entries)
 
-      data().each(doclet => {
-        // If not package.json then build out the child element and add it to the nav list
-        if (doclet.kind !== 'package') {
-          _log('Processing:', doclet.name)
-          navList.push({ name: doclet.name, cat: doclet.category })
-          children.push(container({ ...pinet, urls }, doclet))
-          // If we are generating source files make sure we do that too
-          if (pinet.genSources) {
-            _log('Generating Source:', doclet.name)
-            sources.push(source(doclet))
-          }
-        // Otherwise its the package json data so set that
-        } else {
-          _log('Found Package JSON...')
-          pkg = doclet
+      pkg = doclets.findLast(({ kind }) => kind === 'package') ?? null
+
+      // Build out the child element of every doclet and add it to the nav list
+      entries.forEach(entry => {
+        _log('Processing:', entry.name)
+        navList.push({ name: `${entry.owner}${entry.name}`, cat: entry.category, id: entry.id, file: entry.file })
+        children.push(container({ ...pinet, urls }, entry))
+        // If we are generating source files make sure we do that too
+        if (pinet.genSources) {
+          _log('Generating Source:', entry.name)
+          sources.push(source(entry))
         }
       })
     })
-    // Copy over the favicon before any page is rendered, since every page links to it
-    // If the file can't be found let the user know and continue without it
-    .then(() => {
-      if (pinet.favicon) {
-        _log('Copying Favicon...')
-        return fs.mkdir(dest('static'), { recursive: true })
-          .then(() => fs.copyFile(pinet.favicon, dest(path.join('static', path.basename(pinet.favicon)))))
-          .catch(err => {
-            if (err.code === 'ENOENT') {
-              console.error(`Favicon could not be found at ${pinet.favicon}. Continuing without...`)
-              pinet.favicon = undefined
-              return
-            }
-
-            throw err
-          })
-      }
-
-      _log('No Favicon Found Skipping...')
-    })
+    // Copy over the users own files before any page is rendered, since every page links to them
+    .then(() => copyOwn('favicon', 'Favicon', path.basename(pinet.favicon ?? '')))
+    .then(() => copyOwn('css', 'Stylesheet', 'theme.css'))
     // If the user has a folder of guides then read those first, since every page has them in its nav
     // If the folder can't be found let the user know and continue without it
     .then(() => {
@@ -113,7 +124,7 @@ function publish (taffyData, opts) {
         'index.html',
         'documentation.html',
         'changelog.html',
-        ...(pinet.genSources ? navList.map(({ name }) => _sourceFile(name)) : [])
+        ...(pinet.genSources ? navList.map(({ file }) => file) : [])
       ])
 
       // Start writing the rendered out documentation html into an html file
@@ -138,8 +149,8 @@ function publish (taffyData, opts) {
     // Onto rendered HTML files, skipping any source files that could not be read
     .then(sourceHtml => {
       _log('Writing Source Code HTML Files...')
-      return Promise.all(sourceHtml.filter(Boolean).map(({ name, html }) =>
-        fs.writeFile(dest(_sourceFile(name)), render(`${name} source`)([html], navList, {
+      return Promise.all(sourceHtml.filter(Boolean).map(({ name, file, html }) =>
+        fs.writeFile(dest(file), render(`${name} source`)([html], navList, {
           pkg,
           guides,
           changelog: pinet.changelog

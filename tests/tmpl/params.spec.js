@@ -3,13 +3,13 @@ const assert = require('node:assert/strict')
 const params = require('../../tmpl/params')
 
 // Pulls the header labels and each rows cells out of a rendered table
-const headers = html => [...html.matchAll(/<th class="params__th params__th--(\w+)" scope="col">/g)].map(m => m[1])
-const rows = html => [...html.matchAll(/<tr class="params__tr">(.*?)<\/tr>/g)].slice(1).map(([, row]) =>
-  [...row.matchAll(/<td class="params__td params__td--(\w+)">(.*?)<\/td>/g)].map(([, key, val]) => [key, val]))
+const headers = html => [...html.matchAll(/<th class="params__th params__th--(\w+)" scope="col" role="columnheader">/g)].map(m => m[1])
+const rows = html => [...html.matchAll(/<tr class="params__tr" role="row">(.*?)<\/tr>/g)].slice(1).map(([, row]) =>
+  [...row.matchAll(/<td class="params__td params__td--(\w+)" role="cell">(.*?)<\/td>/g)].map(([, key, val]) => [key, val]))
 
 test('params -- generates tables', () => {
-  assert.equal(params([{ name: 'tmp', description: 'Testing 123' }]), '<table class="params__table"><thead class="params__thead"><tr class="params__tr"><th class="params__th params__th--name" scope="col">Name</th><th class="params__th params__th--type" scope="col">Type</th><th class="params__th params__th--description" scope="col">Description</th></tr></thead><tbody class="params__tbody"><tr class="params__tr"><td class="params__td params__td--name"><code>tmp</code></td><td class="params__td params__td--type"></td><td class="params__td params__td--description">Testing 123</td></tr></tbody></table>')
-  assert.equal(params([{ name: 'tmp', description: 'Testing 123', defaultvalue: 1 }]), '<table class="params__table"><thead class="params__thead"><tr class="params__tr"><th class="params__th params__th--name" scope="col">Name</th><th class="params__th params__th--type" scope="col">Type</th><th class="params__th params__th--defaultvalue" scope="col">Default</th><th class="params__th params__th--description" scope="col">Description</th></tr></thead><tbody class="params__tbody"><tr class="params__tr"><td class="params__td params__td--name"><code>tmp</code></td><td class="params__td params__td--type"></td><td class="params__td params__td--defaultvalue"><code>1</code></td><td class="params__td params__td--description">Testing 123</td></tr></tbody></table>')
+  assert.equal(params([{ name: 'tmp', description: 'Testing 123' }]), '<table class="params__table" role="table"><thead class="params__thead" role="rowgroup"><tr class="params__tr" role="row"><th class="params__th params__th--name" scope="col" role="columnheader">Name</th><th class="params__th params__th--type" scope="col" role="columnheader">Type</th><th class="params__th params__th--description" scope="col" role="columnheader">Description</th></tr></thead><tbody class="params__tbody" role="rowgroup"><tr class="params__tr" role="row"><td class="params__td params__td--name" role="cell"><code>tmp</code></td><td class="params__td params__td--type" role="cell"></td><td class="params__td params__td--description" role="cell">Testing 123</td></tr></tbody></table>')
+  assert.equal(params([{ name: 'tmp', description: 'Testing 123', defaultvalue: 1 }]), '<table class="params__table" role="table"><thead class="params__thead" role="rowgroup"><tr class="params__tr" role="row"><th class="params__th params__th--name" scope="col" role="columnheader">Name</th><th class="params__th params__th--type" scope="col" role="columnheader">Type</th><th class="params__th params__th--defaultvalue" scope="col" role="columnheader">Default</th><th class="params__th params__th--description" scope="col" role="columnheader">Description</th></tr></thead><tbody class="params__tbody" role="rowgroup"><tr class="params__tr" role="row"><td class="params__td params__td--name" role="cell"><code>tmp</code></td><td class="params__td params__td--type" role="cell"></td><td class="params__td params__td--defaultvalue" role="cell"><code>1</code></td><td class="params__td params__td--description" role="cell">Testing 123</td></tr></tbody></table>')
 })
 
 test('params -- every row has one cell per header, in the same order', () => {
@@ -97,5 +97,5 @@ test('params -- missing descriptions render an empty cell instead of undefined',
 })
 
 test('params -- no params renders an empty table', () => {
-  assert.equal(params(), '<table class="params__table"><thead class="params__thead"><tr class="params__tr"></tr></thead><tbody class="params__tbody"></tbody></table>')
+  assert.equal(params(), '<table class="params__table" role="table"><thead class="params__thead" role="rowgroup"><tr class="params__tr" role="row"></tr></thead><tbody class="params__tbody" role="rowgroup"></tbody></table>')
 })

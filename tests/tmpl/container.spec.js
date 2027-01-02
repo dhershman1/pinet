@@ -14,12 +14,12 @@ const doclet = {
 const description = html => (/<section class="description">(.*?)<\/section>/s.exec(html) || [])[1]
 
 test('container -- wraps a doclet in a wrapper with its name as the id', () => {
-  assert.match(container({}, doclet), /^<div class="wrapper" id="add"><h2 class="title section__title">add/)
+  assert.match(container({}, doclet), /^<div class="wrapper" id="add"><div class="wrapper__head"><h2 class="title section__title">add/)
 })
 
 test('container -- renders the sections in order', () => {
-  const html = container({}, doclet)
-  const order = ['class="title', 'class="details"', 'class="description"', 'class="params__head', 'class="returns__head', '<pre>']
+  const html = container({ customTags: ['signature'] }, { ...doclet, since: 'v1.0.0', signature: ['a'], deprecated: true, see: 'sum' })
+  const order = ['class="title', 'class="meta"', 'class="signature"', 'class="description"', 'class="alert', 'class="details"', 'class="params__head', 'class="returns__head', '<pre>']
   const positions = order.map(str => html.indexOf(str))
 
   positions.forEach((pos, i) => assert.ok(pos > -1, `${order[i]} is rendered`))
@@ -59,7 +59,7 @@ test('container -- leaves out params, returns, and examples when there are none'
 })
 
 test('container -- passes options on to details', () => {
-  assert.match(container({ genSources: true }, doclet), /See Source/)
+  assert.match(container({ genSources: true }, doclet), /meta__source/)
 })
 
 test('container -- properties and throws get a table of their own after the others', () => {

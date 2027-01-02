@@ -14,19 +14,21 @@ const { highlight } = require('../_internals/_highlight')
  */
 function source (doclet) {
   const file = path.join(doclet.meta.path, doclet.meta.filename)
+  const name = `${doclet.owner ?? ''}${doclet.name}`
 
   return fs.readFile(file, 'utf-8')
     .then(sourceCode => ({
-      name: doclet.name,
+      name,
+      file: doclet.file,
       html: div({ class: 'source__wrapper' }, [
-        h1({ class: 'source__header' }, [escape(doclet.name)]),
+        h1({ class: 'source__header' }, [escape(name)]),
         pre({ class: 'source__code' }, [
           code({ class: 'hljs javascript' }, [text(highlight(sourceCode, 'javascript'))])
         ])
       ])
     }))
     .catch(err => {
-      console.error(`Could not read the source for ${doclet.name} (${file}), skipping its source page`)
+      console.error(`Could not read the source for ${name} (${file}), skipping its source page`)
       console.error(err.message)
 
       return null

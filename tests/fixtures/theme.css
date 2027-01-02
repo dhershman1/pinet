@@ -1,0 +1,8 @@
+:root {
+  --brand: hsl(265, 35%, 40%);
+  --brand-hover: hsl(265, 35%, 30%);
+  --brand-link: hsl(265, 60%, 92%);
+  --link: light-dark(hsl(265, 60%, 35%), hsl(265, 80%, 82%));
+  --tag: light-dark(hsl(265, 45%, 25%), hsl(265, 85%, 90%));
+  --tag-background: light-dark(hsl(265, 35%, 84%), hsl(265, 25%, 32%));
+}

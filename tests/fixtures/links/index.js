@@ -16,6 +16,8 @@ function Animal () {}
  * @param {Shape} shape A {@link Shape}
  * @throws {TypeError} When it is not a {@link Shape}
  * @throws {RangeError}
+ * @example <caption>Making a sound, see {@link Shape}</caption>
+ * new Animal().speak({ sides: 3 })
  */
 Animal.prototype.speak = function (shape) {}
 
@@ -26,4 +28,11 @@ Animal.prototype.speak = function (shape) {}
  * @property {String} [color=red] The color
  */
 
-module.exports = Animal
+/**
+ * How many legs most animals have
+ * @constant {Number}
+ * @default
+ */
+const LEGS = 4
+
+module.exports = { Animal, LEGS }

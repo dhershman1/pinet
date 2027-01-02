@@ -62,8 +62,8 @@ test('publish -- documentation page renders every doclet', async () => {
   assert.match(html, /<div class="wrapper" id="add">/)
   assert.match(html, /<div class="wrapper" id="isNil">/)
   assert.match(html, /<span class="tag">Math<\/span>/)
-  assert.match(html, /<code>Number -&gt; Number -&gt; Number<\/code>/)
-  assert.match(html, /<td class="params__td params__td--defaultvalue"><code>0<\/code><\/td>/)
+  assert.match(html, /<code class="signature__line">Number <span class="signature__arrow">-&gt;<\/span> Number/)
+  assert.match(html, /<td class="params__td params__td--defaultvalue" role="cell"><code>0<\/code><\/td>/)
   assert.match(html, /href="changelog.html"/)
   // The fixtures mention `undefined` in their text and code, so only look for it as a stray value
   assert.doesNotMatch(html, /(?<!<code)>\s*undefined\s*</)
@@ -112,7 +112,7 @@ test('publish -- skips source pages when genSources is off', async () => {
 
   assert.equal(code, 0, stderr)
   assert.deepEqual((await fs.readdir(destination)).sort(), ['documentation.html', 'index.html', 'static'])
-  assert.doesNotMatch(await read(destination, 'documentation.html'), /See Source/)
+  assert.doesNotMatch(await read(destination, 'documentation.html'), /meta__source/)
 })
 
 test('publish -- a failed build exits with a failure code', async () => {
@@ -134,7 +134,7 @@ test('publish -- names that are not safe file names still get source pages', asy
 
   assert.equal(code, 0, stderr)
   assert.ok(files.includes('utils_math.html'), files.join(', '))
-  assert.match(await read(destination, 'documentation.html'), /<a href="utils_math\.html" target="_blank" aria-label=".*?">See Source<\/a>/)
+  assert.match(await read(destination, 'documentation.html'), /<a class="meta__source" href="utils_math\.html" target="_blank" aria-label=".*?">Source<\/a>/)
   assert.match(await read(destination, 'utils_math.html'), /<h1 class="source__header">utils\/math<\/h1>/)
 })
 
@@ -248,8 +248,56 @@ test('publish -- links, throws, and properties end up in the docs', async () => 
   assert.ok(html.includes('<li><code><a href="https://example.com/docs">https://example.com/docs</a></code></li>'))
   assert.ok(html.includes('<li><a href="https://example.com/guide">The guide</a></li>'))
   assert.ok(html.includes('<li><code><a href="documentation.html#Animal">Animal</a> for more</code></li>'))
-  assert.ok(html.includes('<code>use <a href="documentation.html#Animal"><code>Animal</code></a> instead</code>'))
+  assert.ok(html.includes('<p class="alert__label">Deprecated</p><p>use <a href="documentation.html#Animal"><code>Animal</code></a> instead</p>'))
+  assert.ok(html.includes('<figcaption class="example__caption">Making a sound, see <a href="documentation.html#Shape">Shape</a></figcaption>'))
+  assert.match(html, /Default:<\/dt><dd class="details__data"><ul class="details__list"><li><code>4<\/code>/)
   assert.ok(html.includes(`<p>A ${shape}</p>`))
   assert.match(html, /Throws<\/h3>.*TypeError.*When it is not a <a.*RangeError/s)
   assert.match(html, /Properties<\/h3>.*<code>sides<\/code>.*How many sides it has.*<code>red<\/code>/s)
+})
+
+test('publish -- a custom stylesheet is copied and every page loads it after the others', async () => {
+  const css = path.join(fixtures, 'theme.css')
+  const { code, stderr, destination } = await build('theme', { css, changelog: path.join(fixtures, 'CHANGELOG.md') })
+  const files = (await fs.readdir(destination)).filter(file => file.endsWith('.html'))
+  const pages = await Promise.all(files.map(file => read(destination, file)))
+
+  assert.equal(code, 0, stderr)
+  assert.equal(await read(destination, 'static/theme.css'), await fs.readFile(css, 'utf8'))
+  assert.equal(files.length, 5)
+  pages.forEach((html, i) => assert.match(html, /hl\.css" rel="stylesheet"><link href="static\/theme\.css" rel="stylesheet"><script/, files[i]))
+})
+
+test('publish -- a missing stylesheet is reported and the build still finishes', async () => {
+  const { code, stderr, destination } = await build('notheme', { css: path.join(fixtures, 'nope.css') })
+
+  assert.equal(code, 0, stderr)
+  assert.match(stderr, /Stylesheet could not be found at .*nope\.css/)
+  assert.doesNotMatch(await read(destination, 'index.html'), /theme\.css/)
+})
+
+test('publish -- every variable in the README is in the stylesheet', async () => {
+  const readme = await fs.readFile(path.join(root, 'README.md'), 'utf8')
+  const styles = await fs.readFile(path.join(root, 'static/css/main.css'), 'utf8')
+  const names = [...readme.matchAll(/^\| `(--[\w-]+)` /gm)].map(([, name]) => name)
+
+  assert.ok(names.length > 10)
+  names.forEach(name => assert.ok(styles.includes(`  ${name}: `), name))
+})
+
+test('publish -- classes keep their text, types, and a place for every method', async () => {
+  const { code, stderr, destination } = await build('classes', {}, {}, path.join(fixtures, 'links', 'classes.js'))
+  const html = await read(destination, 'documentation.html')
+  const entry = id => html.split('<div class="wrapper" id="').find(part => part.startsWith(`${id}"`))
+
+  assert.equal(code, 0, stderr)
+  assert.match(entry('Mover'), /Something that can move around/)
+  assert.match(entry('Car'), /Moves on wheels.*Makes a car.*Extends:.*<code><a href="documentation\.html#Mover">Mover<\/a><\/code>/s)
+  assert.match(entry('wheels'), /Type:.*<span class="params__type">Number<\/span> \| <span class="params__type">String<\/span>/s)
+  assert.match(entry('stops'), /\{Generator\}.*Yields<\/h3>.*The name of a stop/s)
+  assert.match(entry('move'), /<span class="title__owner">Mover#<\/span>move.*Moves it/s)
+  assert.match(entry('Car#move'), /<span class="title__owner">Car#<\/span>move.*href="Car_move\.html".*Drives it/s)
+  assert.match(html, /data-name="Car#move"><a class="nav__link" href="documentation\.html#Car%23move">Car#move</)
+  assert.match(await read(destination, 'move.html'), /<h1 class="source__header">Mover#move<\/h1>/)
+  assert.match(await read(destination, 'Car_move.html'), /<h1 class="source__header">Car#move<\/h1>/)
 })

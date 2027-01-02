@@ -14,7 +14,7 @@ code.hljs {
   overflow-x: auto;
   padding: 0.5em;
   color: #abb2bf;
-  background: #282c34;
+  background: light-dark(#282c34, hsl(208, 20%, 11%));
 }
 
 .hljs-comment,
