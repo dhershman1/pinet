@@ -23,7 +23,7 @@ Yet another documentation template for [jsdoc](https://jsdoc.app/), built on a s
 - **Made for phones too:** we make the nav into a menu and have the tables stack to prevent sideways scrolling
 - **Easy to search:** everything is on one page, with a nav you can filter by name or category, and sections you can collapse
 - **Light and dark mode:** loads in using system settings, but also has a button if someone wants a change
-- **Make it your own:** change a few variables, or bring a whole stylesheet
+- **Color it your way:** change a few variables, or bring a whole stylesheet
 - **More than functions:** the README is your homepage, while things like the changelog and guides all get their own pages
 - **Source code:** optional pages with the source of every function
 - **Nothing to load:** code is highlighted while your docs build, and no scripts, styles, or fonts come from a CDN
