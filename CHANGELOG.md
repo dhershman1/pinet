@@ -16,6 +16,8 @@
   - The count follows your search
   - The one you're in stays at the top while you scroll
 - Buttons to open or collapse every category at once
+- Added a `css` option, give it the path to a stylesheet to change the colors, fonts, or anything else
+  - The README has a list of variables you can change, those stay the same until the next major version
 - `@default` values are shown
 - Docs fit phones without any setup, a `viewport` is added when the `meta` option doesn't have one
 - An example with a `<caption>` shows it above its own block of code
