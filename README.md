@@ -23,6 +23,7 @@ Yet another documentation template for [jsdoc](https://jsdoc.app/), built on a s
 - **Made for phones too:** we make the nav into a menu and have the tables stack to prevent sideways scrolling
 - **Easy to search:** everything is on one page, with a nav you can filter by name or category, and sections you can collapse
 - **Light and dark mode:** loads in using system settings, but also has a button if someone wants a change
+- **Make it your own:** change a few variables, or bring a whole stylesheet
 - **More than functions:** the README is your homepage, while things like the changelog and guides all get their own pages
 - **Source code:** optional pages with the source of every function
 - **Nothing to load:** code is highlighted while your docs build, and no scripts, styles, or fonts come from a CDN
@@ -98,6 +99,7 @@ All of these go in the `pinet` section of your jsdoc config, and all of them are
 | `changelog` | `String` | Path to a markdown changelog, it gets its own page and a link in the nav |
 | `guides` | `String` | Path to a folder of markdown guides, see [Guides](#guides) |
 | `favicon` | `String` | Path to an icon for the browser tab, like an `.svg`, `.png`, or `.ico` file. It's copied into the `static` folder of your docs |
+| `css` | `String` | Path to your own stylesheet, see [Custom Styles](#custom-styles) |
 | `links` | `Array` | Extra links for the nav, each one is an object with a `name` and a `link` |
 | `lang` | `String` | The `lang` attribute of the `html` tag, defaults to `en` |
 | `customTags` | `Array` | Names of custom tags to show for each function, see [Custom Tags](#custom-tags) |
@@ -155,6 +157,54 @@ Point `guides` at a folder of markdown files, and each one becomes its own page 
 - Guides can link to each other by file name, like `[routes](02-routes.md#params)`, so the links work on Github as well
 - Quotes that start with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, or `[!CAUTION]` render just like on github, works across the other markdown files too
 - The build fails when a guide has the same page name as another page, like the source page of a function
+
+## Custom Styles
+
+Point `css` at a stylesheet of your own its added in last so your styles win over Pinets:
+
+```json
+{
+  "pinet": {
+    "css": "./docs-theme.css"
+  }
+}
+```
+
+Most of the time changing a few variables is all you need. `light-dark` takes a color for light mode and one for dark mode:
+
+```css
+:root {
+  --brand: hsl(265, 35%, 40%);
+  --link: light-dark(hsl(265, 60%, 35%), hsl(265, 80%, 82%));
+}
+```
+
+| Variable | Used for |
+| --- | --- |
+| `--brand` | The background at the top of the nav |
+| `--brand-hover` | The theme button when you point at it |
+| `--brand-text` | The name of your project, and the link of the page you're on |
+| `--brand-link` | The other links at the top of the nav |
+| `--page` | The background of the page |
+| `--surface` | The background of the nav and every entry |
+| `--header` | The background of categories and table headers |
+| `--field` | The background of the search and tables |
+| `--border` | Borders |
+| `--text` | Text |
+| `--heading` | Titles |
+| `--muted` | Less important text, like the version and the counts |
+| `--accent` | Types, and the parameters in a title |
+| `--link` | Links |
+| `--tag` | The text of categories and signatures |
+| `--tag-background` | The background of categories and signatures |
+| `--sans` | The font for text |
+| `--mono` | The font for code |
+
+These variables only change in a major version, which makes them safe to use until a major release happens. Class names however maybe change frequently so use them at your own risk.
+
+Only the stylesheet itself is copied, so files it points to (like a font) need a full url.
+
+The colors of Pinet all have enough contrast to read easily, check yours with something like the [WebAIM contrast checker](https://webaim.org/resources/contrastchecker/).
 
 ## Custom Tags
 
