@@ -284,3 +284,20 @@ test('publish -- every variable in the README is in the stylesheet', async () =>
   assert.ok(names.length > 10)
   names.forEach(name => assert.ok(styles.includes(`  ${name}: `), name))
 })
+
+test('publish -- classes keep their text, types, and a place for every method', async () => {
+  const { code, stderr, destination } = await build('classes', {}, {}, path.join(fixtures, 'links', 'classes.js'))
+  const html = await read(destination, 'documentation.html')
+  const entry = id => html.split('<div class="wrapper" id="').find(part => part.startsWith(`${id}"`))
+
+  assert.equal(code, 0, stderr)
+  assert.match(entry('Mover'), /Something that can move around/)
+  assert.match(entry('Car'), /Moves on wheels.*Makes a car.*Extends:.*<code><a href="documentation\.html#Mover">Mover<\/a><\/code>/s)
+  assert.match(entry('wheels'), /Type:.*<span class="params__type">Number<\/span> \| <span class="params__type">String<\/span>/s)
+  assert.match(entry('stops'), /\{Generator\}.*Yields<\/h3>.*The name of a stop/s)
+  assert.match(entry('move'), /<span class="title__owner">Mover#<\/span>move.*Moves it/s)
+  assert.match(entry('Car#move'), /<span class="title__owner">Car#<\/span>move.*href="Car_move\.html".*Drives it/s)
+  assert.match(html, /data-name="Car#move"><a class="nav__link" href="documentation\.html#Car%23move">Car#move</)
+  assert.match(await read(destination, 'move.html'), /<h1 class="source__header">Mover#move<\/h1>/)
+  assert.match(await read(destination, 'Car_move.html'), /<h1 class="source__header">Car#move<\/h1>/)
+})

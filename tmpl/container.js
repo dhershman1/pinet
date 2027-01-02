@@ -8,7 +8,7 @@ const { highlightBlocks } = require('../_internals/_highlight')
 const { resolveLinks } = require('../_internals/_links')
 
 // The sections that have a title above their table
-const titled = ['parameters', 'returns', 'properties', 'throws']
+const titled = ['parameters', 'returns', 'properties', 'yields', 'throws']
 
 /**
  * Responsible for creating containers to contain the other html modules
@@ -72,9 +72,11 @@ function extraTable (type, data) {
 function container (opts, doclet) {
   const link = html => resolveLinks(opts.urls ?? new Map(), html)
 
-  return div({ class: 'wrapper', id: doclet.name }, [
+  return div({ class: 'wrapper', id: doclet.id ?? doclet.name }, [
     div({ class: 'wrapper__head' }, [title(doclet), ...meta(opts, doclet)]),
     ...signature(opts, doclet),
+    // The text above a class, the one above its constructor is the normal description
+    ...description(doclet.classdesc).map(link),
     ...description(doclet.description).map(link),
     ...deprecation(opts, doclet),
     ...details(opts, doclet),
@@ -82,6 +84,7 @@ function container (opts, doclet) {
       section({ class: 'params' }, optional(params, 'params', doclet.params)),
       section({ class: 'returns' }, optional(params, 'returns', doclet.returns)),
       ...extraTable('properties', doclet.properties),
+      ...extraTable('yields', doclet.yields),
       ...extraTable('throws', doclet.exceptions)
     ])),
     ...optional(examples, 'examples', doclet.examples).map(link)

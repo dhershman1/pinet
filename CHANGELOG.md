@@ -18,6 +18,10 @@
 - Buttons to open or collapse every category at once
 - Added a `css` option, give it the path to a stylesheet to change the colors, fonts, or anything else
   - The README has a list of variables you can change, those stay the same until the next major version
+- Classes are supported a lot better
+  - Methods show the class they belong to, and two classes can have a method with the same name
+  - `@extends` and `@yields` are shown
+- `@type` is shown for constants, properties, and typedefs
 - `@default` values are shown
 - Docs fit phones without any setup, a `viewport` is added when the `meta` option doesn't have one
 - An example with a `<caption>` shows it above its own block of code
@@ -26,6 +30,12 @@
 
 - The kind is not shown for functions anymore, their title already has the parameters
 - Titles leave out params that are a part of another one, `speak(opts, opts.sound)` is now `speak(opts)`
+
+### Fixed
+
+- The description above a class was missing, only the one above its constructor was shown
+- Things with the same name shared a link and a source page, so only one of them could be reached
+  - Links you already have keep working, only the ones after the first get a new one
 
 ### Accessibility
 

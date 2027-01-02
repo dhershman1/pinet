@@ -57,3 +57,10 @@ test('links -- plain text is escaped, and only a name or url is a link by itself
   assert.equal(linkText(urls, 'add <b>'), 'add &lt;b&gt;')
   assert.equal(linkText(urls, '<b> {@link add}'), `&lt;b&gt; ${add('add')}`)
 })
+
+test('links -- a name that is used twice links to the first one, full names to their own', () => {
+  const both = buildUrls([{ name: 'go', longname: 'A#go', id: 'go' }, { name: 'go', longname: 'B#go', id: 'B#go' }])
+
+  assert.equal(both.get('go'), 'documentation.html#go')
+  assert.equal(both.get('B#go'), 'documentation.html#B%23go')
+})

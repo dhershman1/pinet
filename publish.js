@@ -10,7 +10,7 @@ const layout = require('./tmpl/layout')
 const container = require('./tmpl/container')
 const source = require('./tmpl/source')
 const log = require('./_internals/_log')
-const _sourceFile = require('./_internals/_sourceFile')
+const buildEntries = require('./_internals/_entries')
 const { buildUrls } = require('./_internals/_links')
 const { checkPages, readGuides } = require('./_internals/_guides')
 
@@ -79,23 +79,21 @@ function publish (taffyData, opts) {
     // Loop through documentation data
     .then(() => {
       // Links can point to something further down, so every name has to be known up front
-      const urls = buildUrls(data().get().filter(({ kind }) => kind !== 'package'))
+      const doclets = data().get()
+      const entries = buildEntries(doclets.filter(({ kind }) => kind !== 'package'))
+      const urls = buildUrls(entries)
 
-      data().each(doclet => {
-        // If not package.json then build out the child element and add it to the nav list
-        if (doclet.kind !== 'package') {
-          _log('Processing:', doclet.name)
-          navList.push({ name: doclet.name, cat: doclet.category })
-          children.push(container({ ...pinet, urls }, doclet))
-          // If we are generating source files make sure we do that too
-          if (pinet.genSources) {
-            _log('Generating Source:', doclet.name)
-            sources.push(source(doclet))
-          }
-        // Otherwise its the package json data so set that
-        } else {
-          _log('Found Package JSON...')
-          pkg = doclet
+      pkg = doclets.findLast(({ kind }) => kind === 'package') ?? null
+
+      // Build out the child element of every doclet and add it to the nav list
+      entries.forEach(entry => {
+        _log('Processing:', entry.name)
+        navList.push({ name: `${entry.owner}${entry.name}`, cat: entry.category, id: entry.id, file: entry.file })
+        children.push(container({ ...pinet, urls }, entry))
+        // If we are generating source files make sure we do that too
+        if (pinet.genSources) {
+          _log('Generating Source:', entry.name)
+          sources.push(source(entry))
         }
       })
     })
@@ -126,7 +124,7 @@ function publish (taffyData, opts) {
         'index.html',
         'documentation.html',
         'changelog.html',
-        ...(pinet.genSources ? navList.map(({ name }) => _sourceFile(name)) : [])
+        ...(pinet.genSources ? navList.map(({ file }) => file) : [])
       ])
 
       // Start writing the rendered out documentation html into an html file
@@ -151,8 +149,8 @@ function publish (taffyData, opts) {
     // Onto rendered HTML files, skipping any source files that could not be read
     .then(sourceHtml => {
       _log('Writing Source Code HTML Files...')
-      return Promise.all(sourceHtml.filter(Boolean).map(({ name, html }) =>
-        fs.writeFile(dest(_sourceFile(name)), render(`${name} source`)([html], navList, {
+      return Promise.all(sourceHtml.filter(Boolean).map(({ name, file, html }) =>
+        fs.writeFile(dest(file), render(`${name} source`)([html], navList, {
           pkg,
           guides,
           changelog: pinet.changelog

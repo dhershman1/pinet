@@ -6,12 +6,16 @@ const { includes, map, pathOr, propOr, reject } = require('kyanite')
  * Params like `opts.name` are left out, those are a part of `opts` and not something to pass in
  * @param {Object} param0 The doclet parameters
  * @param {String} param0.name The function name
+ * @param {String} param0.owner The class it belongs to, like `Animal#`
  * @param {String} param0.kind Is the function really a function or something else
  * @param {Array} param0.params The parameters the function accepts
  * @param {Array} param0.returns What the function returns
+ * @param {Array} param0.yields What the function yields, only generators have this
  * @returns {String} The html for the title
  */
-function title ({ name, kind, params = [], returns = [] }) {
+function title ({ name, owner, kind, params = [], returns = [], yields = [] }) {
+  // A generator does not have to say that it returns one
+  const types = pathOr(yields.length ? ['Generator'] : [], [0, 'type', 'names'], returns)
   const signature = kind === 'function'
     ? [
         span({ class: 'title__params' }, [
@@ -20,11 +24,15 @@ function title ({ name, kind, params = [], returns = [] }) {
           text(')')
         ]),
         text(' → '),
-        escape(`{${pathOr([], [0, 'type', 'names'], returns).join('|')}}`)
+        escape(`{${types.join('|')}}`)
       ]
     : []
 
-  return h2({ class: 'title section__title' }, [escape(name), ...signature])
+  return h2({ class: 'title section__title' }, [
+    ...(owner ? [span({ class: 'title__owner' }, [escape(owner)])] : []),
+    escape(name),
+    ...signature
+  ])
 }
 
 module.exports = title

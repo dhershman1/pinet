@@ -97,3 +97,13 @@ test('details -- escapes values, and shows Yes for a tag without text', () => {
     ['Pure:', ['Yes']]
   ])
 })
+
+test('details -- shows the type, and what a class extends without its module', () => {
+  const urls = new Map([['module:zoo.Animal', 'documentation.html#Animal']])
+  const html = details({ urls }, { type: { names: ['String', 'Array.<Number>'] }, augments: ['module:zoo.Animal', 'Other'] })
+
+  assert.deepEqual(entries(html), [
+    ['Type:', ['<span class="params__type">String</span> | <span class="params__type">Array.&lt;Number&gt;</span>']],
+    ['Extends:', ['<code><a href="documentation.html#Animal">Animal</a></code>', '<code>Other</code>']]
+  ])
+})

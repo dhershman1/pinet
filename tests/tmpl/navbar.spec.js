@@ -115,3 +115,15 @@ test('navbar -- only the list is inside of the part that scrolls', () => {
   assert.match(top, /pagenav__links.*class="search"/s)
   assert.match(list, /nav__section.*nav__empty/s)
 })
+
+test('navbar -- an entry with its own place links to it', () => {
+  const [first, second] = items(navbar([
+    { name: 'A#go', id: 'go', file: 'go.html' },
+    { name: 'B#go', id: 'B#go', file: 'B_go.html' }
+  ], {}, { pkg }))
+
+  assert.equal(first.attrs, ' data-cat="" data-name="A#go" data-page="go.html"')
+  assert.match(first.body, /href="documentation\.html#go">A#go</)
+  assert.equal(second.attrs, ' data-cat="" data-name="B#go"')
+  assert.match(second.body, /href="documentation\.html#B%23go">B#go</)
+})

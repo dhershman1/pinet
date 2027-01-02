@@ -314,6 +314,12 @@ footer {
   font-weight: 400;
 }
 
+/* The class that something belongs to */
+.title__owner {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 /* The kind, category, version, and source of an entry */
 .meta,
 .meta__facts {
@@ -559,6 +565,7 @@ details > .nav > .nav__item > .nav__link {
 .params,
 .returns,
 .properties,
+.yields,
 .throws {
   overflow-x: auto;
   margin-bottom: 1.2rem;
@@ -572,6 +579,7 @@ details > .nav > .nav__item > .nav__link {
 .params__head,
 .returns__head,
 .properties__head,
+.yields__head,
 .throws__head {
   margin-top: 0;
 }
@@ -609,6 +617,7 @@ th {
   .params:empty + .returns,
   .params:has(+ .returns:empty),
   .properties,
+  .yields,
   .throws {
     grid-column: 1 / -1;
   }
@@ -732,6 +741,7 @@ blockquote > :last-child,
 
 /* These tables have no names, so the type gets the same box a name has in the other ones */
 .returns .params__type,
+.yields .params__type,
 .throws .params__type {
   color: var(--code);
   background: var(--code-background);
@@ -864,6 +874,7 @@ blockquote > :last-child,
   .params,
   .returns,
   .properties,
+  .yields,
   .throws {
     position: relative;
   }

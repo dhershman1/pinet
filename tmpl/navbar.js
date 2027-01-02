@@ -1,4 +1,5 @@
 const { capitalize, concat, filter, map } = require('kyanite')
+const _sourceFile = require('../_internals/_sourceFile')
 const { a, compile, div, escape, input, span, text, ul, p, li } = require('../engine')
 
 /**
@@ -6,11 +7,17 @@ const { a, compile, div, escape, input, span, text, ul, p, li } = require('../en
  * The search hides a section when nothing in it matches
  * @param {String} title The title above the links, left out when it is empty
  * @param {Array} items The links, each one has a name, link, and category
+ * The search script finds the source page by name, the ones with another file name have it in `data-page`
  * @returns {String} The html for the section
  */
 function buildSection (title, items) {
-  const list = ul({ class: 'nav' }, map(({ name, cat, link }) =>
-    li({ class: 'nav__item', 'data-cat': cat ?? '', 'data-name': name }, [
+  const list = ul({ class: 'nav' }, map(({ name, cat, link, file }) =>
+    li({
+      class: 'nav__item',
+      'data-cat': cat ?? '',
+      'data-name': name,
+      ...(file && file !== _sourceFile(name) ? { 'data-page': file } : {})
+    }, [
       a({ class: 'nav__link', href: link }, [escape(name)])
     ]), items))
 
@@ -41,7 +48,7 @@ function buildGuideNav (guides) {
  * @returns {Array} The html for every section
  */
 function buildFunctionNav (nav, hasGuides) {
-  const items = map(({ name, cat }) => ({ name, cat, link: `documentation.html#${encodeURIComponent(name)}` }), nav)
+  const items = map(({ name, cat, file, id = name }) => ({ name, cat, file, link: `documentation.html#${encodeURIComponent(id)}` }), nav)
   const other = filter(({ cat }) => !cat, items)
   const categories = [...new Set(map(({ cat }) => cat, items))].filter(Boolean)
   const title = categories.length ? 'Other' : 'Functions'

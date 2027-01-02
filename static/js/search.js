@@ -12,7 +12,8 @@ const items = Array.from(document.querySelectorAll('.nav__item')).map(el => ({
   el,
   link: el.querySelector('.nav__link'),
   section: el.closest('.nav__section'),
-  title: el.getAttribute('data-name'),
+  // Pinet turns characters that are not safe in a file name into `_` for its source pages
+  page: el.getAttribute('data-page') ?? `${el.getAttribute('data-name').replace(/[^\w.-]/g, '_')}.html`,
   name: el.getAttribute('data-name').toLowerCase(),
   category: el.getAttribute('data-cat').toLowerCase()
 }))
@@ -42,11 +43,6 @@ function saveClosed () {
 
 function getTitle (section) {
   return section.querySelector('.nav__name')?.textContent
-}
-
-// Pinet turns characters that are not safe in a file name into `_` for its source pages
-function isSourcePage (name, page) {
-  return page.endsWith(`/${name.replace(/[^\w.-]/g, '_')}.html`)
 }
 
 // Checks if every letter is in the text in the same order, so `wthbd` finds `withBody`
@@ -124,7 +120,7 @@ function markCurrent () {
     ? link.setAttribute('aria-current', 'page')
     : link.removeAttribute('aria-current'))
 
-  const current = items.find(({ link }) => isCurrent(link)) ?? items.find(({ title }) => isSourcePage(title, page))
+  const current = items.find(({ link }) => isCurrent(link)) ?? items.find(item => page.endsWith(`/${item.page}`))
 
   if (current) {
     current.link.setAttribute('aria-current', 'page')
@@ -161,7 +157,7 @@ function toggleMenu (isOpen) {
 
 // Things that scroll need to be reachable, or they can not be scrolled with the keyboard
 function markScrollable () {
-  document.querySelectorAll('pre code, .params, .returns, .properties, .throws, .table-scroll').forEach(el => {
+  document.querySelectorAll('pre code, .params, .returns, .properties, .yields, .throws, .table-scroll').forEach(el => {
     if (el.scrollWidth > el.clientWidth) {
       el.tabIndex = 0
       el.setAttribute('role', 'group')

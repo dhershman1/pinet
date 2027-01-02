@@ -1,5 +1,5 @@
 const { capitalize, ensureArray, map, propOr } = require('kyanite')
-const { a, div, dl, dt, dd, code, li, p, section, span, escape, text, ul } = require('../engine')
+const { a, div, dl, dt, dd, code, formatPipeList, li, p, section, span, escape, text, ul } = require('../engine')
 const _sourceFile = require('../_internals/_sourceFile')
 const { linkText, resolveLinks } = require('../_internals/_links')
 
@@ -11,6 +11,12 @@ const placed = ['category', 'signature', 'since', 'kind', 'deprecated']
  */
 const styles = {
   defaultvalue: 'code'
+}
+
+// Jsdoc has its own names for these
+const labels = {
+  augments: 'Extends',
+  defaultvalue: 'Default'
 }
 
 const wrappers = {
@@ -43,6 +49,19 @@ function see (val, urls) {
 }
 
 /**
+ * Builds the name of a class that is extended, without the module it's in
+ * @param {String} val The full name of the class
+ * @param {Map} urls The link for every name in the docs
+ * @returns {String} The html for the value
+ */
+function parent (val, urls) {
+  const name = escape(val.replace(/^module:[^.~#]*[.~#]/, ''))
+  const href = urls.get(val)
+
+  return wrappers.code(href ? a({ href }, [name]) : name)
+}
+
+/**
  * Builds a short fact about a doclet
  * Its label can be hidden when the value speaks for itself, screen readers still read it
  * @param {String} label The label of the fact
@@ -66,7 +85,7 @@ function fact (label, value, isHidden) {
  * @param {Object} doclet The doclet we are currently processing
  * @returns {Array} The html, or an empty array when there is nothing to show
  */
-function meta ({ customTags = [], genSources = false }, { name, kind, category, since }) {
+function meta ({ customTags = [], genSources = false }, { name, owner = '', file = _sourceFile(name), kind, category, since }) {
   const tag = val => span({ class: 'tag' }, [escape(val)])
   const facts = [
     ...(hasValue(kind) && kind !== 'function' ? [fact('Kind', tag(kind), true)] : []),
@@ -76,9 +95,9 @@ function meta ({ customTags = [], genSources = false }, { name, kind, category, 
   const link = genSources
     ? [a({
         class: 'meta__source',
-        href: _sourceFile(name),
+        href: file,
         target: '_blank',
-        'aria-label': `Source of ${name}, opens in a new tab`
+        'aria-label': `Source of ${owner}${name}, opens in a new tab`
       }, [text('Source')])]
     : []
 
@@ -137,14 +156,18 @@ function deprecation ({ urls = new Map() }, { deprecated }) {
  * @returns {Array} The html, or an empty array when there is nothing to show
  */
 function details ({ customTags = [], urls = new Map() }, doclet) {
-  const names = ['defaultvalue', 'see', ...customTags].filter(name => !placed.includes(name) && hasValue(doclet[name]))
+  const names = [...new Set(['type', 'augments', 'defaultvalue', 'see', ...customTags])]
+    .filter(name => !placed.includes(name) && hasValue(doclet[name]))
 
-  const render = name => name === 'see'
-    ? val => see(val, urls)
-    : val => wrappers[propOr('plain', name, styles)](display(val))
+  const renderers = {
+    type: val => formatPipeList(val.names ?? []),
+    augments: val => parent(val, urls),
+    see: val => see(val, urls)
+  }
+  const render = name => renderers[name] ?? (val => wrappers[propOr('plain', name, styles)](display(val)))
 
   const items = map(name => div({ class: 'details__item' }, [
-    dt({ class: 'details__tag' }, [escape(`${name === 'defaultvalue' ? 'Default' : capitalize(name)}:`)]),
+    dt({ class: 'details__tag' }, [escape(`${propOr(capitalize(name), name, labels)}:`)]),
     dd({ class: 'details__data' }, [
       ul({ class: 'details__list' }, map(val => li({}, [render(name)(val)]), ensureArray(doclet[name])))
     ])
