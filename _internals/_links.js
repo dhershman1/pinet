@@ -9,14 +9,16 @@ const isUrl = str => /^(https?|ftp):\/\/\S+$/.test(str)
 /**
  * Maps everything in the docs to the place it can be found
  * Both the full name (`Animal#speak`) and the short name (`speak`) work, the full name wins
+ * When a name is used more than once it's the first one
  * @private
  * @param {Array} doclets The doclets that are in the docs
  * @returns {Map} The link for every name
  */
 function buildUrls (doclets) {
-  const entry = key => doclet => [doclet[key], `documentation.html#${encodeURIComponent(doclet.name)}`]
+  const entry = key => doclet => [doclet[key], `documentation.html#${encodeURIComponent(doclet.id ?? doclet.name)}`]
+  const inReverse = doclets.toReversed()
 
-  return new Map([...doclets.map(entry('name')), ...doclets.map(entry('longname'))])
+  return new Map([...inReverse.map(entry('name')), ...inReverse.map(entry('longname'))])
 }
 
 /**
